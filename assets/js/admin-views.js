@@ -258,7 +258,7 @@ export function renderDashboard() {
                     <td style="font-size:12px;color:var(--steel)">${fmt.rel(t.createdAt)}</td>
                     <td>
                       ${t.method === 'phone' ? `<a class="adm-btn sm" href="tel:${escapeHtml(t.contact)}">📞 전화</a>` : ''}
-                      ${t.method === 'email' ? `<a class="adm-btn sm" href="mailto:${escapeHtml(t.contact)}?subject=${encodeURIComponent('[함께워크_SI] ' + (t.topic || '연락드립니다'))}">📨 메일</a>` : ''}
+                      ${t.method === 'email' ? `<a class="adm-btn sm" href="mailto:${escapeHtml(t.contact)}?subject=${encodeURIComponent('[함께워크 AX] ' + (t.topic || '연락드립니다'))}">📨 메일</a>` : ''}
                       <button class="adm-btn sm secondary" data-action="resolve-callback" data-id="${t.id}">처리완료</button>
                       <button class="adm-btn sm ghost" data-action="cancel-task" data-id="${t.id}">삭제</button>
                     </td>
@@ -778,7 +778,7 @@ function openQuoteDrawer(id) {
   openDrawer({
     title: isEdit ? '견적 편집' : '+ 새 견적 작성',
     body: `
-      <div class="adm-field"><label>제목</label><input id="q_title" value="${escapeHtml(q.title||'')}" placeholder="예: 함께워크_SI 견적서 - ${escapeHtml(q.clientName||'클라이언트')}"></div>
+      <div class="adm-field"><label>제목</label><input id="q_title" value="${escapeHtml(q.title||'')}" placeholder="예: 함께워크 AX 견적서 - ${escapeHtml(q.clientName||'클라이언트')}"></div>
       <div class="adm-row">
         <div class="adm-field"><label>클라이언트</label><input id="q_client" value="${escapeHtml(q.clientName||'')}"></div>
         <div class="adm-field"><label>오버헤드(%)</label><input id="q_overhead" type="number" value="${q.overhead||25}"></div>
@@ -926,9 +926,9 @@ async function generateQuotePdf(id) {
       <!-- Header -->
       <div style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid #0866FF;padding-bottom:24px;margin-bottom:36px">
         <div style="display:flex;align-items:center;gap:14px">
-          <img src="/assets/images/logo.jpg" alt="" style="height:64px;width:auto;object-fit:contain" crossorigin="anonymous" onerror="this.style.display='none'">
+          <img src="/assets/images/logo-ax.png" alt="" style="height:64px;width:auto;object-fit:contain" crossorigin="anonymous" onerror="this.style.display='none'">
           <div>
-            <div style="font-size:22px;font-weight:800;color:#0A1317;letter-spacing:-0.02em">${escapeHtml(s.brand || '함께워크_SI')}</div>
+            <div style="font-size:22px;font-weight:800;color:#0A1317;letter-spacing:-0.02em">${escapeHtml(s.brand || '함께워크 AX')}</div>
             <div style="margin-top:6px;font-size:11px;font-weight:700;color:#0866FF;letter-spacing:0.1em;text-transform:uppercase">SI · AI Agent · Platform</div>
           </div>
         </div>
@@ -1031,7 +1031,7 @@ async function generateQuotePdf(id) {
       <div style="margin-top:36px;padding-top:24px;border-top:1px solid #EBEDF0;display:flex;justify-content:space-between;align-items:flex-start">
         <div>
           <div style="font-size:11px;font-weight:700;color:#0866FF;letter-spacing:0.06em;text-transform:uppercase">발행</div>
-          <div style="margin-top:6px;font-size:14px;font-weight:700;color:#0A1317">${escapeHtml(s.brand || '함께워크_SI')}</div>
+          <div style="margin-top:6px;font-size:14px;font-weight:700;color:#0A1317">${escapeHtml(s.brand || '함께워크 AX')}</div>
           <div style="margin-top:10px;font-size:12px;color:#4B5563;line-height:1.7">
             담당 · ${escapeHtml(s.pm || '박단용')}<br>
             E-MAIL · ${escapeHtml(s.email || 'endyd116@gmail.com')}<br>
@@ -1039,7 +1039,7 @@ async function generateQuotePdf(id) {
           </div>
         </div>
         <div style="text-align:right;font-size:10px;color:#9CA3AF;line-height:1.5">
-          본 견적서는 함께워크_SI 시스템에서 자동 발행되었습니다.<br>
+          본 견적서는 함께워크 AX 시스템에서 자동 발행되었습니다.<br>
           관련 문의는 위 담당자에게 연락 바랍니다.
         </div>
       </div>
@@ -1526,6 +1526,11 @@ function openCaseDrawer(id) {
         <div class="adm-field"><label>상태</label><input id="cs_status" value="${escapeHtml(c.status||'')}" placeholder="경쟁입찰 수주"></div>
       </div>
       <div class="adm-field"><label>기술 태그 (쉼표로 구분)</label><input id="cs_tags" value="${escapeHtml((c.tags||[]).join(', '))}"></div>
+      <div class="adm-row">
+        <div class="adm-field"><label>대표 이미지 경로</label><input id="cs_image" value="${escapeHtml(c.image||'')}" placeholder="assets/images/cases/xxx.webp"></div>
+        <div class="adm-field"><label>핵심 지표 (배지)</label><input id="cs_metric" value="${escapeHtml(c.metric||'')}" placeholder="10억 계약규모"></div>
+      </div>
+      <div class="adm-field"><label>외부 링크 (선택)</label><input id="cs_link" value="${escapeHtml(c.link||'')}" placeholder="https://tbfa.co.kr"></div>
       <div class="adm-field">
         <label>공개 여부</label>
         <label class="switch"><input id="cs_published" type="checkbox" ${c.published!==false?'checked':''}><span class="slider"></span></label>
@@ -1547,6 +1552,9 @@ function openCaseDrawer(id) {
       amount: $('#cs_amount').value.trim(),
       status: $('#cs_status').value.trim(),
       tags: $('#cs_tags').value.split(',').map((t) => t.trim()).filter(Boolean),
+      image: $('#cs_image').value.trim(),
+      metric: $('#cs_metric').value.trim(),
+      link: $('#cs_link').value.trim(),
       published: $('#cs_published').checked,
     };
     if (isEdit) store.cases.update(id, payload);
@@ -3295,7 +3303,7 @@ function openGcalGuide() {
     title: '🗓 Google Calendar 연결',
     body: `
       <div style="font-size:14px;line-height:1.7;color:var(--ink)">
-        <p>아래 URL을 <b>Google Calendar의 "다른 캘린더 추가 → URL로 추가"</b>에 입력하면 함께워크_SI의 모든 일정이 자동 동기화됩니다.</p>
+        <p>아래 URL을 <b>Google Calendar의 "다른 캘린더 추가 → URL로 추가"</b>에 입력하면 함께워크 AX의 모든 일정이 자동 동기화됩니다.</p>
         <div style="background:var(--surface-soft, #f5f5f5);padding:12px 14px;border-radius:8px;margin:14px 0;font-family:var(--font-mono, monospace);font-size:13px;word-break:break-all;border:1px solid var(--line, #ddd)">
           ${escapeHtml(subscribeUrl)}
         </div>
@@ -4353,7 +4361,7 @@ function _qrBuildSystemExtra({ tone, length, brief }) {
     '- 결과물은 오직 평문 한국어 단락(여러 단락 OK, 단락 사이 빈 줄로만 구분).',
     '',
     '## 사람 톤 가이드 (이 톤이 안 나오면 무효)',
-    '- 첫 문장은 "안녕하세요, 함께워크_SI의 박두용입니다." 식의 짧은 자기소개 + 자연스러운 한 줄. "반갑습니다, 고객님!" 같은 영업 톤 금지.',
+    '- 첫 문장은 "안녕하세요, 함께워크 AX의 박두용입니다." 식의 짧은 자기소개 + 자연스러운 한 줄. "반갑습니다, 고객님!" 같은 영업 톤 금지.',
     '- 같은 문형·접속사를 반복하지 말 것. "또한", "더불어", "아울러"를 줄마다 반복하면 즉시 AI티가 난다.',
     '- 짧은 문장과 살짝 긴 문장을 섞어 호흡을 만들 것.',
     '- "사실", "솔직히", "다만", "그래서", "이쪽에서는" 같은 사람이 쓰는 자연 연결어를 가끔 섞을 것 (남발 X).',

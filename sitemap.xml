@@ -2,12 +2,27 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://siax.tbfa.co.kr/</loc>
-    <changefreq>weekly</changefreq>
+    <lastmod>2026-12-21</lastmod>
     <priority>1.0</priority>
   </url>
   <url>
     <loc>https://siax.tbfa.co.kr/blog</loc>
-    <changefreq>weekly</changefreq>
+    <lastmod>2026-05-02</lastmod>
     <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://siax.tbfa.co.kr/blog/rfp-checklist-2026</loc>
+    <lastmod>2026-05-02</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://siax.tbfa.co.kr/blog/ai-agent-vs-chatbot</loc>
+    <lastmod>2026-04-28</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://siax.tbfa.co.kr/blog/si-pricing-truth</loc>
+    <lastmod>2026-04-12</lastmod>
+    <priority>0.6</priority>
   </url>
 </urlset>

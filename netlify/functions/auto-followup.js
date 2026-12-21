@@ -35,13 +35,13 @@ async function writeCollection(key, data) {
 async function readSettings() {
   const store = getBlobsStore();
   const data = await store.get('settings', { type: 'json' });
-  return data || { brand: '함께워크_SI', pm: '박두용', email: 'endy116@naver.com', phone: '010-2807-5242' };
+  return data || { brand: '함께워크 AX', pm: '박두용', email: 'endy116@naver.com', phone: '010-2807-5242' };
 }
 
 function buildFollowupEmail(task, settings) {
   const name = task.leadName && task.leadName !== '(이름 미기재)' ? `${task.leadName}님` : '고객님';
   const pm = settings.pm || '박두용';
-  const brand = settings.brand || '함께워크_SI';
+  const brand = (settings.brand || '함께워크 AX').replace(/함께워크[_ ]SI/g, '함께워크 AX');
   const phone = settings.phone || '010-2807-5242';
   const email = settings.email || 'endy116@naver.com';
   const subject = `[${brand}] 콜백 요청 확인 — ${pm} PM 안내`;

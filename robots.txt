@@ -1,6 +1,31 @@
+# 함께워크 AX — https://siax.tbfa.co.kr
+# 검색엔진과 AI 답변 엔진 모두 환영합니다. AI용 요약은 /llms.txt, 전체 정보는 /llms-full.txt 에 있습니다.
+
 User-agent: *
 Allow: /
 Disallow: /admin
 Disallow: /portal
+Disallow: /api/
+Disallow: /_legacy/
+
+# AI 답변·검색에 쓰이는 크롤러 (명시적으로 허용)
+User-agent: GPTBot
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: ClaudeBot
+User-agent: Claude-SearchBot
+User-agent: Claude-User
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+User-agent: Google-Extended
+User-agent: Applebot-Extended
+User-agent: Bingbot
+User-agent: Yeti
+User-agent: Daum
+Allow: /
+Disallow: /admin
+Disallow: /portal
+Disallow: /api/
+Disallow: /_legacy/
 
 Sitemap: https://siax.tbfa.co.kr/sitemap.xml

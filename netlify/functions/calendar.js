@@ -215,12 +215,12 @@ export default async (req) => {
   const body = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    'PRODID:-//함께워크_SI//Admin Calendar v1//KO',
+    'PRODID:-//함께워크 AX//Admin Calendar v1//KO',
     'CALSCALE:GREGORIAN',
     'METHOD:PUBLISH',
-    'X-WR-CALNAME:함께워크_SI',
+    'X-WR-CALNAME:함께워크 AX',
     'X-WR-TIMEZONE:Asia/Seoul',
-    'X-WR-CALDESC:함께워크_SI 통합 일정 (콜백·프로젝트·견적·리드·메모)',
+    'X-WR-CALDESC:함께워크 AX 통합 일정 (콜백·프로젝트·견적·리드·메모)',
     ...events.filter(Boolean),
     'END:VCALENDAR',
   ].join('\r\n');

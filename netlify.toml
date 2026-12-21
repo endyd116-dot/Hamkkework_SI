@@ -16,6 +16,21 @@
     Cache-Control = "public, max-age=31536000, immutable"
 
 [[headers]]
+  for = "/assets/fonts/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/assets/vendor/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/assets/video/*"
+  [headers.values]
+    Cache-Control = "public, max-age=2592000"
+
+[[headers]]
   for = "/assets/css/*"
   [headers.values]
     Cache-Control = "public, max-age=300, must-revalidate"
@@ -57,6 +72,11 @@
   [headers.values]
     Cache-Control = "no-store"
 
+[[headers]]
+  for = "/blog/*"
+  [headers.values]
+    Cache-Control = "no-store"
+
 # 내부 문서 공개 노출 차단 → 홈으로 (force=true 로 실제 파일보다 우선)
 [[redirects]]
   from = "/HANDOFF.md"
@@ -72,6 +92,13 @@
 
 [[redirects]]
   from = "/STANDARDS.md"
+  to = "/"
+  status = 301
+  force = true
+
+# 옛 디자인 백업은 복원용으로만 저장소에 두고 외부에는 보이지 않게 한다
+[[redirects]]
+  from = "/_legacy/*"
   to = "/"
   status = 301
   force = true

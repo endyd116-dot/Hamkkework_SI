@@ -58,7 +58,7 @@ let sessionCostWarned = false;
 
 // 💰 비용 절감: 단순 인사/감사는 Gemini 호출 없이 즉시 응답
 const SHORT_FALLBACKS = {
-  '안녕': '안녕하세요! 함께워크_SI AI 상담입니다. 견적·레퍼런스·AI 도입 등 무엇이든 물어보세요.',
+  '안녕': '안녕하세요! 함께워크 AX AI 상담입니다. 견적·레퍼런스·AI 도입 등 무엇이든 물어보세요.',
   '안녕하세요': '안녕하세요! 무엇을 도와드릴까요?',
   '하이': '안녕하세요! 무엇이 궁금하신가요?',
   'hi': '안녕하세요! 무엇이 궁금하신가요?',
@@ -1376,7 +1376,7 @@ function openPanel() {
     } else {
       const cfg = store.chatConfig.get();
       greet = cfg.greeting ||
-        '안녕하세요! 함께워크_SI AI 에이전트입니다. 질문도 좋고, "대신 상담 신청해줘" 식으로 부탁하셔도 됩니다.';
+        '안녕하세요! 함께워크 AX AI 에이전트입니다. 질문도 좋고, "대신 상담 신청해줘" 식으로 부탁하셔도 됩니다.';
     }
 
     bubble(greet, 'bot');
@@ -1399,7 +1399,7 @@ function closePanel() {
 function formatConversationAsText() {
   const lines = [];
   const settings = store.settings.get() || {};
-  const brand = settings.brand || '함께워크_SI';
+  const brand = settings.brand || '함께워크 AX';
   const phone = settings.phone || '';
   const email = settings.email || '';
   const pm = settings.pm || '박두용';
@@ -1413,7 +1413,7 @@ function formatConversationAsText() {
   lines.push('');
 
   for (const m of conversation) {
-    const role = m.role === 'user' ? '👤 본인' : '🤖 함께워크 AI';
+    const role = m.role === 'user' ? '👤 본인' : '🤖 함께워크 AX';
     const time = m.at
       ? new Date(m.at).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' })
       : '';
@@ -1443,7 +1443,7 @@ function downloadConversation() {
   const a = document.createElement('a');
   a.href = url;
   const dateStr = new Date().toISOString().slice(0, 10);
-  a.download = `함께워크_SI_상담내역_${dateStr}.txt`;
+  a.download = `함께워크AX_상담내역_${dateStr}.txt`;
   document.body.appendChild(a);
   a.click();
   setTimeout(() => { a.remove(); URL.revokeObjectURL(url); }, 100);
@@ -1471,7 +1471,7 @@ async function copyConversation() {
 
 function emailConversation() {
   const text = formatConversationAsText();
-  const subject = encodeURIComponent(`${store.settings.get()?.brand || '함께워크_SI'} AI 상담 내역`);
+  const subject = encodeURIComponent(`${store.settings.get()?.brand || '함께워크 AX'} AI 상담 내역`);
   // mailto body는 URL encoding 길이 제한이 있어 본문이 너무 길면 잘릴 수 있음. 대화 30턴 정도면 OK.
   const body = encodeURIComponent(text.slice(0, 8000));
   window.location.href = `mailto:?subject=${subject}&body=${body}`;

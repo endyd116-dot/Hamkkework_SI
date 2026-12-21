@@ -45,8 +45,8 @@ function notify(title, body, { tag, urgent = false } = {}) {
   try {
     const n = new Notification(title, {
       body,
-      icon: '/assets/images/logo.jpg',
-      badge: '/assets/images/logo.jpg',
+      icon: '/assets/images/icon-512.png',
+      badge: '/assets/images/icon-512.png',
       tag,
       requireInteraction: urgent,
     });

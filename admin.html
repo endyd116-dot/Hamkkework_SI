@@ -4,19 +4,20 @@
 <meta charset="UTF-8">
 <script>/* http→https 자동 승격 — 서버 301·HSTS에 더한 안전장치 (스테일 http 화면도 즉시 https로 자기 전환) */(function(){var h=location.hostname;if(location.protocol==='http:'&&h!=='localhost'&&h!=='127.0.0.1'&&!h.endsWith('.local')){location.replace('https://'+location.host+location.pathname+location.search+location.hash);}})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>함께워크_SI 관리자</title>
+<title>함께워크 AX 관리자</title>
 <meta name="robots" content="noindex,nofollow">
 
-<link rel="icon" type="image/jpeg" href="/assets/images/logo.jpg">
-<link rel="apple-touch-icon" href="/assets/images/logo.jpg">
+<link rel="icon" href="/assets/images/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/images/favicon-48.png" sizes="48x48" type="image/png">
+<link rel="apple-touch-icon" href="/assets/images/apple-touch-icon.png">
 
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/[email protected]/dist/web/static/pretendard.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 
-<link rel="stylesheet" href="assets/css/tokens.css?v=3">
+<link rel="stylesheet" href="assets/css/tokens.css?v=4">
 <link rel="stylesheet" href="assets/css/animations.css?v=3">
 <link rel="stylesheet" href="assets/css/admin.css?v=3">
-<link rel="stylesheet" href="assets/css/chatbot.css?v=1">
+<link rel="stylesheet" href="assets/css/chatbot.css?v=2">
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
@@ -29,10 +30,10 @@
 <div id="loginShell" class="login-shell" style="display:none">
   <div class="login-card">
     <div class="login-logo-wrap" style="display:flex;justify-content:center;margin-bottom:4px">
-      <img src="/assets/images/logo.jpg" alt="함께워크_SI" class="login-logo" width="140" height="140" style="width:140px;height:auto;max-width:140px;max-height:160px;object-fit:contain;display:block" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+      <img src="/assets/images/logo-ax.png" alt="함께워크 AX" class="login-logo" width="140" height="140" style="width:140px;height:auto;max-width:140px;max-height:160px;object-fit:contain;display:block" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
       <div class="brand" style="display:none">
         <span class="brand-dot"></span>
-        <span>함께워크_SI <span class="sidebar-brand-sub">Admin</span></span>
+        <span>함께워크 AX <span class="sidebar-brand-sub">Admin</span></span>
       </div>
     </div>
     <div class="login-sub">Admin Console</div>
@@ -64,10 +65,10 @@
   <!-- Sidebar -->
   <aside class="sidebar" id="sidebar">
     <div class="sidebar-header">
-      <img src="/assets/images/logo.jpg" alt="함께워크_SI" class="sidebar-logo" width="36" height="36" style="width:36px;height:36px;max-width:36px;max-height:36px;object-fit:contain;flex-shrink:0;background:var(--canvas);border-radius:var(--r-sm)" onerror="this.style.display='none';this.nextElementSibling.style.display='inline-block'">
+      <img src="/assets/images/icon-512.png" alt="함께워크 AX" class="sidebar-logo" width="36" height="36" style="width:36px;height:36px;max-width:36px;max-height:36px;object-fit:contain;flex-shrink:0;background:var(--canvas);border-radius:var(--r-sm)" onerror="this.style.display='none';this.nextElementSibling.style.display='inline-block'">
       <span class="brand-dot" style="width:10px;height:10px;border-radius:50%;background:var(--cobalt);box-shadow:0 0 0 3px rgba(8,102,255,.16);flex-shrink:0;display:none"></span>
       <div>
-        <div class="sidebar-brand">함께워크_SI</div>
+        <div class="sidebar-brand">함께워크 AX</div>
         <span class="sidebar-brand-sub">Operator Console</span>
       </div>
     </div>
@@ -217,7 +218,7 @@
 <div class="chatbot-panel" id="chatbotPanel" role="dialog" aria-label="운영자 AI 어시스턴트">
   <div class="chatbot-header">
     <div class="who">
-      <div class="avatar"><img src="/assets/images/logo.jpg" alt="" width="36" height="36" style="width:100%;height:100%;object-fit:contain;background:#fff;border-radius:50%;padding:2px" onerror="this.style.display='none';this.parentElement.textContent='함'"></div>
+      <div class="avatar"><img src="/assets/images/icon-512.png" alt="" width="36" height="36" style="width:100%;height:100%;object-fit:contain;background:#fff;border-radius:50%;padding:2px" onerror="this.style.display='none';this.parentElement.textContent='함'"></div>
       <div>
         <div class="name">함께워크 AI 어시스턴트</div>
         <div class="status">🔑 운영자 모드</div>

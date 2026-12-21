@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ko" class="lp page">
+<head>
+<meta charset="UTF-8">
+<script>/* http→https 자동 승격 — 서버 301·HSTS에 더한 안전장치 (스테일 http 화면도 즉시 https로 자기 전환) */(function(){var h=location.hostname;if(location.protocol==='http:'&&h!=='localhost'&&h!=='127.0.0.1'&&!h.endsWith('.local')){location.replace('https://'+location.host+location.pathname+location.search+location.hash);}try{if(JSON.parse(localStorage.getItem('hamkkework.theme'))==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}})();</script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI 에이전트 vs 챗봇 — 무엇이 다른가? | 함께워크 AX</title>
+<meta name="description" content="단순 응답 챗봇으로는 운영 인력을 줄이지 못합니다. 진짜 &quot;에이전트&quot;의 정의와 ROI 계산법.">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<meta name="theme-color" content="#EFF5F8">
+<meta property="og:title" content="AI 에이전트 vs 챗봇 — 무엇이 다른가? | 함께워크 AX">
+<meta property="og:description" content="단순 응답 챗봇으로는 운영 인력을 줄이지 못합니다. 진짜 &quot;에이전트&quot;의 정의와 ROI 계산법.">
+<meta property="og:type" content="article">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="함께워크 AX">
+<meta property="og:url" content="https://siax.tbfa.co.kr/blog/ai-agent-vs-chatbot">
+<meta property="og:image" content="https://siax.tbfa.co.kr/assets/images/og-hamkkework-ax.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://siax.tbfa.co.kr/blog/ai-agent-vs-chatbot">
+<!-- prerender:jsonld -->
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","@id":"https://siax.tbfa.co.kr/blog/ai-agent-vs-chatbot#post","headline":"AI 에이전트 vs 챗봇 — 무엇이 다른가?","description":"단순 응답 챗봇으로는 운영 인력을 줄이지 못합니다. 진짜 \"에이전트\"의 정의와 ROI 계산법.","url":"https://siax.tbfa.co.kr/blog/ai-agent-vs-chatbot","mainEntityOfPage":"https://siax.tbfa.co.kr/blog/ai-agent-vs-chatbot","inLanguage":"ko-KR","datePublished":"2026-04-28","dateModified":"2026-04-28","keywords":"AI, 에이전트, 기술","image":"https://siax.tbfa.co.kr/assets/images/og-hamkkework-ax.jpg","author":{"@type":"Person","name":"장석주","jobTitle":"풀스택 개발 · PM/PL"},"publisher":{"@id":"https://siax.tbfa.co.kr/#org"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"함께워크 AX","item":"https://siax.tbfa.co.kr/"},{"@type":"ListItem","position":2,"name":"인사이트","item":"https://siax.tbfa.co.kr/blog"},{"@type":"ListItem","position":3,"name":"AI 에이전트 vs 챗봇 — 무엇이 다른가?","item":"https://siax.tbfa.co.kr/blog/ai-agent-vs-chatbot"}]},{"@type":"Organization","@id":"https://siax.tbfa.co.kr/#org","name":"함께워크 AX","alternateName":["함께워크_SI","함께워크 SI","Hamkkework AX"],"url":"https://siax.tbfa.co.kr/","logo":{"@type":"ImageObject","url":"https://siax.tbfa.co.kr/assets/images/icon-512.png","width":512,"height":512},"image":"https://siax.tbfa.co.kr/assets/images/og-hamkkework-ax.jpg","description":"함께워크 AX는 대기업 SI를 수행한 기획자와 보안·플랫폼 풀스택 개발자가 직접 만드는 SI·AI 구축 팀입니다. 플랫폼 구축, AI 에이전트 도입, AX(AI Transformation) 전환, 운영·유지보수를 외주 없이 맡습니다.","slogan":"대기업 SI 결과물, 1/2 가격에. 그리고 AI까지.","email":"endy116@naver.com","telephone":"+82-10-2807-5242","areaServed":{"@type":"Country","name":"대한민국"},"knowsAbout":["SI","시스템 통합","플랫폼 구축","AI 에이전트","AX 전환","AI Transformation","RAG","업무 자동화","망분리","금융권 보안 SI"],"contactPoint":{"@type":"ContactPoint","contactType":"sales","email":"endy116@naver.com","telephone":"+82-10-2807-5242","availableLanguage":["ko"],"areaServed":"KR"},"employee":[{"@id":"https://siax.tbfa.co.kr/#pm"},{"@id":"https://siax.tbfa.co.kr/#dev"}],"hasOfferCatalog":{"@id":"https://siax.tbfa.co.kr/#services"}}]}</script>
+<!-- /prerender:jsonld -->
+
+<link rel="icon" href="/assets/images/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/images/favicon-48.png" sizes="48x48" type="image/png">
+<link rel="apple-touch-icon" href="/assets/images/apple-touch-icon.png">
+
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="/assets/css/tokens.css?v=4">
+<link rel="stylesheet" href="/assets/css/landing.css?v=2">
+<link rel="stylesheet" href="/assets/css/blog.css?v=1">
+</head>
+<body data-tone="light">
+
+<!-- prerender:sprite -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="mark" viewBox="0 0 1136 666"><path fill="var(--m-mid)" stroke="var(--m-mid)" stroke-width="1" stroke-linejoin="round" d="M9 93L60 115L138 108L66 188ZM682 292L771 364L616 445Z"/><path fill="var(--m-navy)" stroke="var(--m-navy)" stroke-width="1" stroke-linejoin="round" d="M138 108L188 142L183 225L66 188ZM183 225L300 307L246 376ZM300 307L449 367L246 376ZM449 367L392 503L246 376ZM449 367L616 445L392 503ZM616 445L594 458L392 503ZM682 292L779 287L771 364ZM779 287L822 287L771 364ZM822 287L853 303L771 364ZM822 287L848 256L853 303ZM848 256L912 203L853 303ZM648 511L681 578L528 657ZM750 542L860 503L850 540L750 643Z"/><path fill="var(--m-teal)" stroke="var(--m-teal)" stroke-width="1" stroke-linejoin="round" d="M271 51L298 10L309 113L206 89ZM568 236L682 292L449 367ZM779 168L1051 82L912 203ZM1128 130L890 412L1046 342ZM890 412L906 470L1046 342Z"/><path fill="var(--m-azure)" stroke="var(--m-azure)" stroke-width="1" stroke-linejoin="round" d="M188 142L206 89L309 113L239 211ZM318 273L428 280L300 307ZM428 280L568 236L449 367ZM779 168L809 256L779 287ZM779 168L848 256L809 256ZM779 168L912 203L848 256ZM392 503L594 458L578 495ZM786 374L863 317L890 412L906 470ZM786 374L906 470L764 425ZM616 445L771 364L648 511Z"/><path fill="var(--m-blue)" stroke="var(--m-blue)" stroke-width="1" stroke-linejoin="round" d="M188 142L239 211L300 307L183 225ZM300 307L428 280L449 367ZM398 215L568 236L428 280ZM449 367L682 292L616 445ZM682 292L779 168L779 287ZM1051 82L1123 114L912 203ZM392 503L578 495L557 546ZM764 425L906 470L715 538ZM771 364L681 578L648 511ZM616 445L648 511L528 657Z"/><path fill="var(--m-aqua)" stroke="var(--m-aqua)" stroke-width="1" stroke-linejoin="round" d="M239 211L318 273L300 307ZM568 236L779 168L682 292ZM1128 130L924 217L890 412ZM924 217L863 317L890 412Z"/><path fill="none" stroke="var(--m-l1)" stroke-width="10" d="M233.5 341L292 341L327 375L426 375L450.4 398.6"/><circle cx="459" cy="407" r="12" fill="none" stroke="var(--m-l1)" stroke-width="9"/><path fill="none" stroke="var(--m-l1)" stroke-width="10" d="M297.5 416L385 416"/><circle cx="397" cy="416" r="12" fill="none" stroke="var(--m-l1)" stroke-width="9"/><path fill="none" stroke="var(--m-l1)" stroke-width="10" d="M399 494.2L450 445L504 445"/><circle cx="516" cy="445" r="12" fill="none" stroke="var(--m-l1)" stroke-width="9"/><path fill="none" stroke="var(--m-l2)" stroke-width="10" d="M770 424L904 337L920.9 300.9"/><circle cx="926" cy="290" r="12" fill="none" stroke="var(--m-l2)" stroke-width="9"/><path fill="none" stroke="var(--m-l2)" stroke-width="10" d="M740 494.6L887 413L957 349L983.5 261.5"/><circle cx="987" cy="250" r="12" fill="none" stroke="var(--m-l2)" stroke-width="9"/><path fill="none" stroke="var(--m-l2)" stroke-width="10" d="M990 386L1026.2 278.4"/><circle cx="1030" cy="267" r="12" fill="none" stroke="var(--m-l2)" stroke-width="9"/></symbol></svg>
+<!-- /prerender:sprite -->
+
+<header class="nav is-stuck">
+  <a class="brand" href="/" aria-label="함께워크 AX 홈"><svg class="mark" aria-hidden="true"><use href="#mark"/></svg><span>함께워크 <b>AX</b></span></a>
+  <nav class="nav-links" aria-label="주요 메뉴">
+    <a href="/#cases">레퍼런스</a>
+    <a href="/#platform">AI 플랫폼</a>
+    <a href="/#pricing">견적</a>
+    <a href="/#team">팀</a>
+    <a href="/blog" aria-current="true">인사이트</a>
+  </nav>
+  <div class="nav-tools"><a class="btn btn-sm" href="/#contact">30분 무료 상담</a></div>
+</header>
+
+<main class="blog-main">
+<!-- app -->
+<article class="blog-post">
+  <a href="/blog" class="back">인사이트 목록</a>
+  <h1>AI 에이전트 vs 챗봇 — 무엇이 다른가?</h1>
+  <p class="post-meta"><span>장석주</span><time datetime="2026-04-28">2026년 4월 28일</time><span>8분</span></p>
+  <p class="post-lead">단순 응답 챗봇으로는 운영 인력을 줄이지 못합니다. 진짜 &quot;에이전트&quot;의 정의와 ROI 계산법.</p>
+  <div class="content">
+<h2>챗봇과 에이전트의 결정적 차이</h2>
+<p><strong>챗봇</strong>: 질문을 받아 답변을 생성합니다. 사용자가 직접 행동해야 합니다.</p>
+<p><strong>에이전트</strong>: 질문을 받아 도구(DB, API, 외부 시스템)를 호출하고 행동까지 수행합니다.</p>
+<h2>실제 사례</h2>
+<ul>
+<li>HouseRentAms 케이스에서, 직원이 사진을 업로드하면 AI가 매물 정보를 추출하고 DB에 자동 등록까지 완결합니다.</li>
+<li>단순 챗봇이었다면 &quot;이 사진은 32평 아파트로 보입니다&quot;에서 끝났을 겁니다.</li>
+</ul>
+  </div>
+  <aside class="post-cta"><p>비슷한 고민을 하고 계신가요?</p><a class="btn" href="/#contact">30분 무료 상담</a></aside>
+</article>
+<!-- /app -->
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <span>© 2026 함께워크 AX · endy116@naver.com</span>
+    <nav aria-label="바닥글 메뉴"><a href="/">홈</a><a href="/#cases">레퍼런스</a><a href="/#pricing">견적</a><a href="/#contact">상담</a></nav>
+  </div>
+</footer>
+
+
+</body>
+</html>

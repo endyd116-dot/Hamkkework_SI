@@ -6,7 +6,7 @@
  */
 
 const NS = 'hamkkework';
-const VERSION = 1;
+const VERSION = 3;
 
 /* ============================================================
    기본 개발 수준 4단계 (가중치)
@@ -408,6 +408,25 @@ export const syncAuth = {
 };
 
 /* ============================================================
+   브랜드 이름 변경 (함께워크_SI → 함께워크 AX)
+   이미 저장된 설정·챗봇 문구·자동 회신 틀에서 이름만 바꾼다. 발행한 견적서·계약 기록은 그대로 둔다.
+   ============================================================ */
+export const BRAND = '함께워크 AX';
+function renameBrand() {
+  const swap = (v) => (typeof v === 'string' ? v.replace(/함께워크[_ ]SI/g, BRAND) : v);
+  const fix = (key, fields) => {
+    const cur = read(key);
+    if (!cur) return;
+    const one = (o) => { const n = { ...o }; for (const f of fields) if (f in n) n[f] = swap(n[f]); return n; };
+    const next = Array.isArray(cur) ? cur.map(one) : one(cur);
+    if (JSON.stringify(next) !== JSON.stringify(cur)) write(key, next);
+  };
+  fix(KEYS.settings, ['brand']);
+  fix(KEYS.chatConfig, ['greeting', 'fallback', 'systemPromptExtra']);
+  fix(KEYS.automations, ['template', 'subject', 'name']);
+}
+
+/* ============================================================
    Seed loader — runs once
    ============================================================ */
 export async function ensureSeed() {
@@ -433,8 +452,29 @@ export async function ensureSeed() {
     if (!res.ok) throw new Error('seed fetch failed');
     const seed = await res.json();
 
-    if (!read(KEYS.cases)) write(KEYS.cases, seed.cases || []);
+    {
+      // 레퍼런스(시드) 케이스는 최신본으로 갱신하되, 어드민이 직접 추가한 케이스는 보존.
+      // (버전 업그레이드 시 1회만 실행 — 이후 meta.v 가드로 재실행 안 됨)
+      const seedCases = seed.cases || [];
+      const seedIds = new Set(seedCases.map((c) => c.id));
+      const existing = read(KEYS.cases);
+      if (!existing || !existing.length) {
+        write(KEYS.cases, seedCases);
+      } else {
+        const custom = existing.filter((c) => !seedIds.has(c.id));
+        // PM이 숨겨 둔(published:false) 시드 케이스는 숨김 상태를 이어 간다
+        const hidden = new Set(existing.filter((c) => c.published === false).map((c) => c.id));
+        write(KEYS.cases, [...seedCases.map((c) => (hidden.has(c.id) ? { ...c, published: false } : c)), ...custom]);
+      }
+    }
     if (!read(KEYS.faqs)) write(KEYS.faqs, seed.faqs || []);
+    else {
+      // v3에서 새로 생긴 질문만 더한다. 어드민이 고치거나 지운 기존 질문은 건드리지 않는다.
+      const added = ['f0', 'f8', 'f9', 'f10', 'f11'], faqs = read(KEYS.faqs), have = new Set(faqs.map((x) => x.id));
+      const fresh = (seed.faqs || []).filter((x) => added.includes(x.id) && !have.has(x.id));
+      if ((meta?.v || 0) < 3 && fresh.length) write(KEYS.faqs, [...fresh.filter((x) => x.id === 'f0'), ...faqs, ...fresh.filter((x) => x.id !== 'f0')]);
+    }
+    renameBrand();
     if (!read(KEYS.posts)) write(KEYS.posts, seed.blog_posts || []);
     {
       const existingPricing = read(KEYS.pricing);
@@ -448,7 +488,7 @@ export async function ensureSeed() {
     }
     if (!read(KEYS.chatConfig)) {
       write(KEYS.chatConfig, {
-        greeting: '안녕하세요! 함께워크_SI AI 상담입니다. 가격·레퍼런스·AI 도입 등 무엇이든 물어보세요.',
+        greeting: '안녕하세요! 함께워크 AX AI 상담입니다. 가격·레퍼런스·AI 도입 등 무엇이든 물어보세요.',
         intents: seed.chat_intents || [],
         fallback: 'AI 응답이 잠시 어려운 상태예요. 잠시 후 다시 질문해주시거나, 페이지 하단 [상담 요청]을 남겨주시면 박두용 PM이 직접 연락드립니다.',
         systemPromptExtra: '',
@@ -465,7 +505,7 @@ export async function ensureSeed() {
     }
     if (!read(KEYS.settings)) {
       write(KEYS.settings, {
-        brand: '함께워크_SI',
+        brand: BRAND,
         email: 'endy116@naver.com',
         phone: '010-2807-5242',
         pm: '박두용',
@@ -476,7 +516,7 @@ export async function ensureSeed() {
     }
     if (!read(KEYS.automations)) {
       write(KEYS.automations, [
-        { id: uid('a'), trigger: 'lead.new', name: '신규 리드 자동 회신', enabled: true, template: '안녕하세요 {{name}}님, 함께워크_SI입니다. 24시간 이내 회신드리겠습니다.' },
+        { id: uid('a'), trigger: 'lead.new', name: '신규 리드 자동 회신', enabled: true, template: '안녕하세요 {{name}}님, 함께워크 AX입니다. 24시간 이내 회신드리겠습니다.' },
         { id: uid('a'), trigger: 'quote.sent', name: '견적 발송 7일 후 리마인드', enabled: true, template: '{{name}}님, 보내드린 견적 검토 중 궁금한 점 있으신가요?' },
         { id: uid('a'), trigger: 'project.weekly', name: '주간 진행보고 자동 발송', enabled: true, template: '{{client}}님, 이번 주 진행 상황을 공유드립니다.' },
       ]);

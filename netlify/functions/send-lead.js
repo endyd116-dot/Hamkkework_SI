@@ -26,7 +26,7 @@ export default async (req) => {
   }
 
   const lines = [
-    '[함께워크_SI] 신규 상담 요청',
+    '[함께워크 AX] 신규 상담 요청',
     '',
     `이름: ${name}`,
     `회사: ${company || '-'}`,
@@ -60,7 +60,7 @@ export default async (req) => {
           from: process.env.RESEND_FROM || 'onboarding@resend.dev',
           to: process.env.EMAIL_TO || 'endyd116@gmail.com',
           reply_to: email,
-          subject: `[함께워크_SI] 신규 상담 - ${name}${type ? ' / ' + type : ''}`,
+          subject: `[함께워크 AX] 신규 상담 - ${name}${type ? ' / ' + type : ''}`,
           text: lines,
         }),
       });

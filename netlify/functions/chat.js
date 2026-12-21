@@ -291,7 +291,7 @@ const AGENT_MAX_ITERATIONS = 3;
 const AGENT_BUDGET_MS = 18_000;
 
 // 🪶 Iter 2+ 전용 경량 요약 프롬프트 — 시스템 프롬프트 2,100 → 60 토큰으로 축소
-const SUMMARIZER_INSTRUCTION = `You are 함께워크_SI assistant. Summarize the tool result above for the user in concise Korean (존댓말, max 3 sentences, highlight key numbers/names). Do NOT call any more tools. If admin user, use peer tone; if customer, use friendly polite tone.`;
+const SUMMARIZER_INSTRUCTION = `You are 함께워크 AX assistant. Summarize the tool result above for the user in concise Korean (존댓말, max 3 sentences, highlight key numbers/names). Do NOT call any more tools. If admin user, use peer tone; if customer, use friendly polite tone.`;
 
 function sseEnqueue(controller, type, data) {
   controller.enqueue(new TextEncoder().encode(`data: ${JSON.stringify({ type, ...data })}\n\n`));
@@ -614,8 +614,8 @@ function buildSystemPrompt(context, extra, mode = {}) {
   } = context;
 
   const company = `
-## 함께워크_SI 핵심
-- 브랜드 ${settings.brand || '함께워크_SI'} | ${settings.email || 'endy116@naver.com'} | ${settings.phone || '010-2807-5242'} | 채널: 크몽·위시켓·메일
+## 함께워크 AX 핵심
+- 브랜드 ${(settings.brand || '함께워크 AX').replace(/함께워크[_ ]SI/g, '함께워크 AX')} (2026년에 함께워크_SI에서 이름 변경) | ${settings.email || 'endy116@naver.com'} | ${settings.phone || '010-2807-5242'} | 채널: 크몽·위시켓·메일
 - PM ${settings.pm || '박두용'} (前 액트베이스 전략기획부 부장, 14년) + 풀스택 ${settings.dev || '장석주'} (보안·플랫폼·금융권)
 - 누적 38억+ (아워홈 TQMS 10억 · 신세계 LCMS 8억 · 의사협회 5억 등 경쟁입찰 1위 다수)
 - 정체성: 외주 0% + 자체 풀스택 + AI Core 내장 → 시장가 50~60% / AI 비중 큰 건 70%
@@ -848,9 +848,9 @@ Netlify Blobs DB의 실제 데이터 조회/변경. AI가 functionCall로 호출
 
 ## 📧 이메일 발송 (send_email) 사용 가이드
 - 이메일 본문은 운영자가 별도 검수 없이 그대로 발송될 수 있으므로 **공손한 한국어 + 회사 시그니처** 포함:
-  \`안녕하세요 {leadName}님,\\n\\n{본문}\\n\\n감사합니다.\\n박두용 PM | 함께워크_SI\\n010-2807-5242 | endy116@naver.com\`
+  \`안녕하세요 {leadName}님,\\n\\n{본문}\\n\\n감사합니다.\\n박두용 PM | 함께워크 AX\\n010-2807-5242 | endy116@naver.com\`
 - 콜백 확인 메일: purpose='callback_confirm', subject='박두용 PM 회신 안내'
-- 견적 발송: purpose='quote_send', subject 예 '함께워크_SI 견적 안내 - {프로젝트명}'
+- 견적 발송: purpose='quote_send', subject 예 '함께워크 AX 견적 안내 - {프로젝트명}'
 - 팔로업: purpose='followup'
 - 환경에 RESEND_API_KEY 있으면 즉시 발송, 없으면 drafts 저장 → 도구 결과의 status/note 확인 후 사용자에게 정확히 안내
 
@@ -876,7 +876,7 @@ Netlify Blobs DB의 실제 데이터 조회/변경. AI가 functionCall로 호출
 
   // 🧊 staticPrompt: 매 호출에서 비트단위로 동일 → Gemini Implicit Caching 발동
   // (isAdmin 여부만 분기 — 즉 캐시 버킷은 admin/non-admin 2개)
-  const staticPrompt = `당신은 함께워크_SI의 공식 AI ${isAdmin ? '**운영자 어시스턴트**' : '상담 에이전트'}입니다.
+  const staticPrompt = `당신은 함께워크 AX의 공식 AI ${isAdmin ? '**운영자 어시스턴트**' : '상담 에이전트'}입니다.
 
 ${company}
 ${pricingTable}

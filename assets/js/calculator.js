@@ -178,10 +178,8 @@ function wireControls() {
   document.querySelectorAll('.calc-check').forEach((lab) => {
     const cb = lab.querySelector('input');
     const k = lab.dataset.ai;
-    lab.addEventListener('click', (e) => {
-      if (e.target.tagName !== 'INPUT') {
-        cb.checked = !cb.checked;
-      }
+    // 라벨을 누르면 브라우저가 체크박스를 알아서 바꾼다. 클릭에서 또 바꾸면 두 번 뒤집혀 제자리가 되므로 change만 듣는다.
+    cb.addEventListener('change', () => {
       state.ai[k] = cb.checked;
       lab.classList.toggle('on', cb.checked);
       render();
