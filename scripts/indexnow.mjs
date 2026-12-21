@@ -2,7 +2,7 @@
  * 바뀐 주소를 검색엔진에 알린다 (IndexNow: 네이버·Bing 등이 받는 공개 규격. 계정과 비용이 없다)
  *
  *   node scripts/indexnow.mjs               sitemap.xml 의 모든 주소
- *   node scripts/indexnow.mjs / /blog       고른 주소만
+ *   node scripts/indexnow.mjs cost/web blog 고른 주소만 (앞에 / 를 붙이지 말 것: Git Bash가 윈도 경로로 바꿔 버린다)
  *
  * 배포가 끝난 뒤에 실행한다. 소유 확인용 키 파일(<KEY>.txt)이 라이브에 올라가 있어야 받아 준다.
  * 구글은 이 규격을 받지 않는다. 구글은 서치콘솔에서 따로 요청해야 한다.
