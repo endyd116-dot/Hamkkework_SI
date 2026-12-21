@@ -543,6 +543,13 @@ html[data-theme="dark"] .why-row > .num { background-image: linear-gradient(100d
 .field input:focus, .field select:focus, .field textarea:focus { box-shadow: inset 0 0 0 2px var(--azure); background-color: var(--panel); }
 .form .btn { width: 100%; --bh: 62px; font-size: 17px; } .form .btn:disabled { opacity: .55; cursor: wait; }
 .form-note { font-size: 14px; color: var(--fg-3); text-align: center; }
+.agree { position: relative; font-size: 15px; scroll-margin-top: 120px; }
+.agree label { display: flex; align-items: center; gap: 10px; min-height: 44px; padding-right: 86px; font-weight: 560; letter-spacing: -.025em; cursor: pointer; }
+.agree input { flex: none; width: 21px; height: 21px; margin: 0; accent-color: var(--accent); cursor: pointer; }
+.agree summary { position: absolute; right: 0; top: 0; display: flex; align-items: center; min-height: 44px; color: var(--fg-3); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; list-style: none; } .agree summary::-webkit-details-marker { display: none; } .agree summary:hover { color: var(--fg); }
+.agree dl, .agree details > p { margin: 6px 0 0; padding: 16px 18px; border-radius: 13px; background: var(--panel-2); font-size: 14.5px; line-height: 1.65; color: var(--fg-2); }
+.agree dl { display: grid; gap: 8px; } .agree dl > div { display: grid; grid-template-columns: 6.2em 1fr; gap: 10px; } .agree dt { color: var(--fg-3); } .agree dd { margin: 0; }
+.chat-privacy { padding: 0 16px 12px; font-size: 12.5px; line-height: 1.5; color: #5B6F86; background: #fff; } .chat-privacy a { text-decoration: underline; text-underline-offset: 3px; }
 @media (max-width: 960px) { .contact-in { grid-template-columns: 1fr; } }
 @media (max-width: 560px) { .row2 { grid-template-columns: 1fr; } .finale { min-height: 82svh; } }
 

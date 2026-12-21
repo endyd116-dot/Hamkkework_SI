@@ -209,6 +209,8 @@ faqGrid?.addEventListener('click', (e) => {
    상담 폼
    ============================================================ */
 const leadForm = $('#leadForm'), lfSubmit = $('#lfSubmit');
+// 챗봇의 «자세히» → 챗봇을 닫고 폼 옆 개인정보 안내를 펼친다
+$('.chat-privacy a')?.addEventListener('click', () => { $('#chatbotClose')?.click(); $('#privacy details').open = true; });
 leadForm?.addEventListener('submit', async (e) => {
   e.preventDefault();
   lfSubmit.disabled = true;
@@ -230,6 +232,7 @@ leadForm?.addEventListener('submit', async (e) => {
     quote,
     status: 'new',
     source: 'website',
+    agreed: true, // 필수 동의를 눌러야 제출된다
   });
 
   // 1-1. 🤖 자동화 — lead.new 룰 발화 → emailDrafts에 draft 생성
@@ -249,7 +252,7 @@ leadForm?.addEventListener('submit', async (e) => {
     const subj = `[함께워크 AX 상담요청] ${data.name} / ${data.type}`;
     const body = `이름: ${data.name}\n회사: ${data.company}\n이메일: ${data.email}\n연락처: ${data.phone}\n\n필요한 일: ${data.type}\n예상 예산: ${data.budget}\n\n설명:\n${data.message}\n\n견적: ${data.quote || '(없음)'}\n\n— 함께워크 AX 메인페이지`;
     setTimeout(() => {
-      window.location.href = `mailto:endyd116@gmail.com?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(body)}`;
+      window.location.href = `mailto:endy0718@naver.com?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(body)}`;
     }, 800);
   }
 });

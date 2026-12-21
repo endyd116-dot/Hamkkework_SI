@@ -19,7 +19,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { caseCard, faqItem, esc } from '../assets/js/templates.js';
+import { caseCard, faqItem, privacyConsent, esc } from '../assets/js/templates.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
@@ -144,6 +144,7 @@ html = inject(html, 'jsonld', ld(homeGraph));
 html = inject(html, 'sprite', sprite);
 html = inject(html, 'cases', cases.map(caseCard).join('\n'));
 html = inject(html, 'faq', faqs.map(faqItem).join('\n'));
+html = inject(html, 'privacy', privacyConsent());
 write('index.html', html);
 
 /* ============================================================

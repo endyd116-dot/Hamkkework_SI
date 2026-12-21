@@ -42,5 +42,22 @@ export function faqItem(x) {
 </details>`;
 }
 
+/** 개인정보 수집·이용 동의 — 연락처를 받는 모든 폼에 넣는다. 보관 기간 5년은 PM 결정(2026-12-22) */
+export const privacyConsent = () => `<div class="agree" id="privacy">
+  <label><input type="checkbox" name="agree" required><span>개인정보 수집·이용에 동의합니다 (필수)</span></label>
+  <details>
+    <summary>내용 보기</summary>
+    <dl>
+      <div><dt>모으는 정보</dt><dd>이름, 이메일, 연락처, 회사·단체명, 상담 내용, 계산한 견적</dd></div>
+      <div><dt>쓰는 곳</dt><dd>상담 회신, 견적과 제안서 작성</dd></div>
+      <div><dt>보관 기간</dt><dd>접수일부터 5년. 기간이 지나면 파기합니다.</dd></div>
+      <div><dt>보관 장소</dt><dd>미국에 있는 Netlify 서버. 저장과 알림 메일 발송을 맡깁니다.</dd></div>
+      <div><dt>거부할 권리</dt><dd>동의하지 않으셔도 됩니다. 다만 이 폼으로는 상담을 접수할 수 없습니다.</dd></div>
+      <div><dt>열람·삭제</dt><dd>전화 010-2807-5242로 요청하시면 확인 후 처리합니다.</dd></div>
+    </dl>
+    <p>챗봇에 연락처를 남기셔도 같은 기준으로 보관합니다. 챗봇 대화는 답변을 만들기 위해 Google Gemini로 전달됩니다.</p>
+  </details>
+</div>`;
+
 /** 두 목록이 화면에 이미 그려진 것과 같은지 비교하는 서명 */
 export const signature = (list, keys) => list.map((x) => keys.map((k) => String(x[k] ?? '')).join('|')).join('\n');

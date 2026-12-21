@@ -32,6 +32,7 @@ export default async (req) => {
     quote: p.quote && typeof p.quote === 'object' ? p.quote : null,
     status: 'new',
     source: clip(p.source, 40) || 'website',
+    agreed: p.agreed === true,
     page: clip(p.page || req.headers.get('referer'), 300),
   };
   /* 전화번호만 남긴 고객도 받는다 */
@@ -85,7 +86,7 @@ async function viaResend(l) {
   const r = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ from: process.env.RESEND_FROM || 'onboarding@resend.dev', to: process.env.EMAIL_TO || 'endyd116@gmail.com', ...(l.email ? { reply_to: l.email } : {}), subject: `[함께워크 AX] 신규 상담 - ${l.name}`, text: text(l) }),
+    body: JSON.stringify({ from: process.env.RESEND_FROM || 'onboarding@resend.dev', to: process.env.EMAIL_TO || 'endy0718@naver.com', ...(l.email ? { reply_to: l.email } : {}), subject: `[함께워크 AX] 신규 상담 - ${l.name}`, text: text(l) }),
   });
   if (!r.ok) throw new Error(`resend ${r.status}`);
 }

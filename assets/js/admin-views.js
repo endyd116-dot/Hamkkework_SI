@@ -462,28 +462,11 @@ export function mountDashboard() {
       e.stopPropagation();
       const t = store.scheduledTasks.byId(btn.dataset.id);
       if (!t) return;
-      if (!window.confirm(`${t.leadName || t.leadEmail}님께 follow-up 메일을 지금 발송할까요?`)) return;
-      // open user mail client as fallback OR try server endpoint
-      let serverOk = false;
-      try {
-        const r = await fetch('/api/send-lead', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            name: t.leadName || t.leadEmail,
-            email: t.leadEmail,
-            type: 'follow-up',
-            message: `[자동 발송] ${t.subject}\n\n${t.body}`,
-          }),
-        });
-        serverOk = r.ok;
-      } catch {}
-      if (!serverOk) {
-        const mailto = `mailto:${encodeURIComponent(t.leadEmail)}?subject=${encodeURIComponent(t.subject)}&body=${encodeURIComponent(t.body)}`;
-        window.open(mailto, '_blank');
-      }
+      if (!window.confirm(`${t.leadName || t.leadEmail}님께 보낼 follow-up 메일을 메일 앱으로 열까요? 보내기는 메일 앱에서 직접 누르셔야 합니다.`)) return;
+      // /api/send-lead 는 PM에게 오는 접수 창구라 고객에게는 메일이 가지 않는다. 메일 앱으로 연다
+      window.open(`mailto:${encodeURIComponent(t.leadEmail)}?subject=${encodeURIComponent(t.subject)}&body=${encodeURIComponent(t.body)}`, '_blank');
       store.scheduledTasks.update(t.id, { status: 'sent', sentAt: utils.nowIso() });
-      toast(serverOk ? '서버를 통해 발송했습니다' : '메일 클라이언트를 열었습니다', 'success');
+      toast('메일 앱을 열었습니다. 내용을 확인하고 보내 주세요', 'success');
       window.rerenderView?.();
     });
   });
