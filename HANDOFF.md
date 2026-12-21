@@ -42,6 +42,8 @@ HamkkeWorkSi/
 ├── admin.html              # 어드민 SPA (13개 뷰 + 챗봇 위젯)
 ├── portal.html             # 클라이언트 포털
 ├── blog.html               # 블로그
+├── forms.html              # 상담 접수용 숨은 폼 (Netlify Forms가 배포 때 읽는다 — 지우면 메일 알림이 끊긴다)
+├── d5f095cd….txt           # 검색엔진 알림(IndexNow) 소유 확인 파일 — 지우지 말 것
 ├── netlify.toml            # 라우팅 + Functions 설정
 │
 ├── assets/
@@ -59,6 +61,7 @@ HamkkeWorkSi/
 │   └── js/
 │       ├── store.js        # 통합 localStorage 추상화 (모든 페이지 공유)
 │       ├── main.js         # 메인페이지 오케스트레이션
+│       ├── deliver.js      # ⭐ 상담 신청 전달 (폼·챗봇 공용): 서버 보관 + 메일 알림
 │       ├── animations.js   # 움직임 엔진 (스크롤·장면·배경 전환을 한 루프로)
 │       ├── ocean.js        # WebGL 배경: 물빛·옅은 물결·크리스탈 고래
 │       ├── whale-geometry.js # 로고에서 딴 고래 조각 좌표
@@ -70,7 +73,7 @@ HamkkeWorkSi/
 │       └── admin-views.js  # 13개 뷰 렌더러 + 챗봇 도구 결과 카드
 │
 └── netlify/functions/
-    ├── send-lead.js        # 리드 폼 → 이메일/Slack (스텁)
+    ├── send-lead.js        # 상담 신청을 서버 보관함(Blobs `inbox/`)에 한 건씩 저장. 실패하면 502
     ├── chat.js             # Gemini API 프록시 + 스마트 라우팅 + LRU 캐시 + SSE 스트리밍 ⭐ (v2)
     └── webhook.js          # 범용 웹훅
 
@@ -90,8 +93,10 @@ HamkkeWorkSi/
 | `GEMINI_PRICE_LITE_IN` | input $/M tokens | `0.10` |
 | `GEMINI_PRICE_LITE_OUT` | output $/M tokens | `0.40` |
 | `GEMINI_MONTHLY_BUDGET_USD` | 월 한도 (정보 표시) | `50` |
-| `RESEND_API_KEY` | (선택) 이메일 발송 | — |
-| `EMAIL_TO` | (선택) 알림 수신 | `endy116@naver.com` |
+| `RESEND_API_KEY` | (선택) 상담 알림 메일을 한 겹 더 + 어드민 메일 발송. **지금 미설정** | — |
+| `EMAIL_TO` | (선택) 위 알림을 받을 주소 | `endyd116@gmail.com` |
+| `SLACK_WEBHOOK_URL` | (선택) 상담 알림을 Slack으로도 | — |
+| `ADMIN_API_TOKEN` | 어드민 ↔ 서버 동기화 열쇠. **지금 미설정**이라 어드민은 서버에 쌓인 신청을 못 본다 | — |
 | `SIAX_SSO_SECRET` | **허브 SSO 필수** — 허브와 동일 값(HS256 서명키). Swain이 양쪽 등록 | — |
 | `SIAX_SESSION_SECRET` | (선택) SI 세션 독립 서명키. 미설정 시 SSO 키에서 단방향 파생 | (파생) |
 
@@ -215,6 +220,7 @@ netlify deploy --prod --dir .
 
 - 구조화 데이터: Organization(옛 이름은 `alternateName`), Person 2명, WebSite, OfferCatalog(단가), ItemList(레퍼런스), FAQPage, BlogPosting
 - `robots.txt`: AI 크롤러 명시 허용, 관리자·포털·백업 차단
+- **배포가 끝나면** `node scripts/indexnow.mjs` — 바뀐 주소를 네이버·Bing에 바로 알린다(무료, 계정 없음). 구글은 이 방식을 받지 않아 서치콘솔에서 따로 요청
 - 배포 뒤 할 일: 구글 서치콘솔·네이버 서치어드바이저에서 홈 재수집 요청 + 사이트맵 다시 제출 (사이트 이름 반영에 며칠 걸림)
 
 > **상태(2026-05-28): SI 검색 등록 완료.** 구글 Search Console · 네이버 서치어드바이저 양쪽 모두 소유확인 + `sitemap.xml` 제출 완료, 홈 색인 생성 요청 완료. 색인은 자동 진행 — 최초 검색노출까지 보통 1~7일(신생 도메인 기준).
@@ -236,6 +242,12 @@ netlify deploy --prod --dir .
 git add -A
 git commit -m "..."
 git push origin main
+
+# 배포한 뒤 네이버·Bing에 알리기
+node scripts/indexnow.mjs
+
+# 들어온 상담 신청 확인 (서버 보관함)
+netlify blobs:list hamkkework --prefix inbox/
 
 # 환경변수 설정
 netlify env:set KEY "value"
@@ -268,7 +280,7 @@ npx serve .
 
 1. **GitHub 자동배포 연결** (1분, UI 클릭만) — 매번 `netlify deploy` 안 해도 됨
 2. **로고 리사이즈** (이미지 도구 사용, 5분) — 페이지 로딩 속도 ↑
-3. **이메일 발송 실연결** (Resend API 키 발급 + env 설정, 30분) — 리드 등록 시 박두용 PM에게 메일
+3. **방문 측정 붙이기** — 지금은 방문 수를 전혀 모른다. AM에 방문 측정 코드(`track.js`, 사업장 키 `siax`)가 이미 있고, AM 허용 목록에 `https://siax.tbfa.co.kr`을 넣으면 한 줄로 붙는다. 또는 GA4·네이버 애널리틱스 ID
 4. **어드민 인증 교체** (Netlify Identity, 1시간) — 데모 비밀번호 제거
 5. **Top 12 분석 대시보드** — 한 달 후 데이터 축적되면 의미 있음
 6. **케이스 추가** (어드민 → 케이스 관리에서 직접) — 신규 프로젝트 완료 시
@@ -291,10 +303,27 @@ npx serve .
 
 ---
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 **총 커밋**: 12개 (+ 미커밋 변경: 로고 + Top 9/10/12)
 **현재 코드 라인 수**: ~11,000줄 (HTML+CSS+JS)
 **현재 시스템 프롬프트 토큰**: 비운영자 ~1,650 / 운영자 ~2,100
+
+## 🚨 2026-12-22 변경 사항 — 상담 신청이 아무에게도 전달되지 않던 문제 수리
+
+**증상.** 상담 폼은 «접수되었습니다»라고 답했지만 실제로는 어디에도 보내지 않았다. 알림 키(`RESEND_API_KEY` 등)가 하나도 없는데 함수가 성공으로 답했기 때문이다. 챗봇 통화 요청은 서버로 보내는 코드 자체가 없었고, 5월 17일 보안 수정으로 방문자 브라우저의 동기화도 막혀 **5월 17일부터 12월 21일까지의 신청은 기록이 남아 있지 않다.** 서버에 남은 옛 기록(5월 12~16일 리드 2건·통화 요청 8건·대화 27건)은 내용상 내부 시험으로 보인다.
+
+**지금 구조.** 폼·챗봇·통화 요청이 모두 `assets/js/deliver.js` 한 곳을 지난다.
+
+1. `/api/send-lead` → Netlify Blobs `inbox/<시각>-<id>`에 한 건씩 영구 보관
+2. `/forms.html` → Netlify Forms 접수 → 메일 알림(`endyd116@gmail.com`). 크레딧 요금제라 무료·무제한
+
+- 둘 중 하나라도 받아야 «접수됐다»고 말한다. 둘 다 실패하면 폼은 메일 앱을 열고, 챗봇은 전화번호와 메일 주소를 안내한다. **이 원칙을 깨지 말 것**
+- 신청 목록 보기: Netlify → 프로젝트 → Forms → `lead` (걸러진 것은 Spam submissions 칸)
+- 챗봇 대화 원문은 메일에 넣지 않는다. 넣어서 보낸 2건은 접수함에 나타나지 않았고(스팸 분류로 추정), 빼고 보내니 들어왔다. 원문은 서버 보관함에 있다
+- 받는 주소 바꾸기: Netlify → Project configuration → Notifications → Form submission notifications
+- 되돌리기: Netlify → Deploys에서 `6b2927a5ad748095175450ad`(12-21) 다시 게시. 단, 되돌리면 신청이 다시 새어 나간다
+
+**남은 일.** 폼에 개인정보 수집 안내(항목·목적·보관 기간)가 없다. 보관 기간을 PM이 정하면 넣을 것.
 
 ## 🆕 이번 세션 (2026-12-21) 변경 사항 — 함께워크 AX 리브랜딩 + 메인 전면 리디자인
 

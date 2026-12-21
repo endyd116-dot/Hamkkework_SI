@@ -7,6 +7,7 @@ Disallow: /admin
 Disallow: /portal
 Disallow: /api/
 Disallow: /_legacy/
+Disallow: /forms.html
 
 # AI 답변·검색에 쓰이는 크롤러 (명시적으로 허용)
 User-agent: GPTBot
@@ -27,5 +28,6 @@ Disallow: /admin
 Disallow: /portal
 Disallow: /api/
 Disallow: /_legacy/
+Disallow: /forms.html
 
 Sitemap: https://siax.tbfa.co.kr/sitemap.xml

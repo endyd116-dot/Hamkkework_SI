@@ -12,6 +12,7 @@
  */
 
 import { store, utils, fireAutomation } from './store.js';
+import { deliver } from './deliver.js';
 
 const fab = document.getElementById('chatbotFab');
 const panel = document.getElementById('chatbotPanel');
@@ -232,12 +233,33 @@ function extractActions(text) {
   };
 }
 
+/* ============================================================
+   전달 — 고객이 남긴 신청·통화 요청은 모두 여기를 지나 deliver.js 로 간다.
+   실제로 전달됐을 때만 true. 브라우저에만 저장하고 "전달했다"고 말하면 안 된다.
+   ============================================================ */
+const DELIVERY_FAILED = { ok: false, message: '지금 접수가 되지 않았어요. 전화 010-2807-5242 또는 메일 endy116@naver.com으로 남겨 주시면 바로 연락드리겠습니다.' };
+const delivered = new Set(); // 이 대화에서 이미 전달한 연락처
+const contactKey = (c) => (/@/.test(c) ? c.toLowerCase() : c.replace(/\D/g, ''));
+async function deliverLead(lead) {
+  if (store.auth.get()?.email) return true; // 운영자가 어드민에서 직접 넣는 기록은 알림을 보내지 않는다
+  const done = await deliver(lead);
+  if (done) [lead.email, lead.phone].filter(Boolean).forEach((c) => delivered.add(contactKey(String(c))));
+  return done;
+}
+/** once: 대화에서 자동으로 뽑아낸 연락처는 아직 전달하지 않은 것만 보낸다 (다음 말마다 다시 보내지 않게) */
+async function deliverContact({ id, name, contact, type, lines, once = false }) {
+  const c = String(contact || '').trim(), mail = /@/.test(c);
+  if (once && delivered.has(contactKey(c))) return true;
+  return deliverLead({ id, name: String(name || '').trim() || '(이름 미기재)', email: mail ? c : '', phone: mail ? '' : c, type, message: [...lines, `챗봇 세션 ${sessionId}`].filter(Boolean).join('\n'), source: 'chatbot-callback' });
+}
+
 /** Validate before executing — returns null if OK, error message if bad */
 function validateAction(action) {
   const { tool, data = {} } = action;
   if (tool === 'create_lead') {
     if (!data.name || !data.name.trim()) return '이름이 누락되었습니다';
-    if (!data.email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email))
+    if (!data.email && !data.phone) return '이메일이나 연락처 중 하나가 필요합니다';
+    if (data.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email))
       return '이메일 형식이 올바르지 않습니다';
     // 운영자 모드에서는 rate limit 해제 (대량 리드 입력 가능)
     const auth = store.auth.get();
@@ -325,14 +347,8 @@ async function executeAction(action) {
       // 🤖 자동화 — lead.new 룰 발화 → emailDrafts에 draft 생성
       try { fireAutomation('lead.new', { name: lead.name, email: lead.email, phone: lead.phone, leadId: lead.id }); } catch {}
 
-      // Fire-and-forget server notify (email/Slack)
-      try {
-        await fetch('/api/send-lead', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(lead),
-        });
-      } catch {}
+      // 서버에 전달 — 실패하면 접수됐다고 말하지 않고 직접 연락할 길을 알려 준다
+      if (!(await deliverLead(lead))) return DELIVERY_FAILED;
 
       return {
         ok: true,
@@ -616,6 +632,7 @@ async function executeAction(action) {
         status: 'pending',
         aiSubmitted: true,
       });
+      if (!(await deliverContact({ id: t.id, name: data.leadName, contact: data.leadEmail, type: `${days}일 뒤 다시 연락 요청`, lines: [`제목: ${data.subject}`, data.body] }))) return DELIVERY_FAILED;
       return {
         ok: true,
         message: `Follow-up ${days}일 후 예약 완료`,
@@ -675,6 +692,12 @@ async function executeAction(action) {
         sessionId,
         aiSubmitted: true,
       });
+      const sent = await deliverContact({
+        id: t.id, name: data.name, contact: contactStr,
+        type: `PM 연락 요청 (${data.method === 'email' ? '이메일' : data.method === 'kakao' ? '카카오톡' : '전화'})${urgent ? ' · 긴급' : ''}`,
+        lines: [data.topic && `주제: ${data.topic}`, data.preferredTime && `선호 시간: ${data.preferredTime}`],
+      });
+      if (!sent) return DELIVERY_FAILED;
       return {
         ok: true,
         message: `${data.name}님 PM 연락 요청 등록`,
@@ -1212,6 +1235,7 @@ async function send(question) {
           autoExtracted: true,
           needsNameFollowup: !info.name, // 어드민이 식별 — 이름 후속 확인 필요
         });
+        if (!(await deliverContact({ name: info.name, contact, once: true, type: 'PM 연락 요청 (AI 응답 실패, 자동 추출)', lines: [info.time && `선호 시간: ${info.time}`, `대화: ${recentUserText.slice(0, 500)}`] }))) throw new Error(DELIVERY_FAILED.message);
         autoExtractedFallback = {
           name: info.name || null,
           contact,
@@ -1225,6 +1249,7 @@ async function send(question) {
       }
     } catch (extractErr) {
       console.warn('[chatbot] auto-extract failed', extractErr);
+      if (extractErr?.message === DELIVERY_FAILED.message) rawAnswer = DELIVERY_FAILED.message;
     }
   }
 
@@ -1233,7 +1258,8 @@ async function send(question) {
 
   // 🛡 안전망 보강 — 정상 응답이어도 (AI가 도구 호출 안 함 + 사용자 contact 있고 + 콜백 의도) 면 자동 등록
   // 이전: fallback 시에만 자동 추출 → AI가 답변엔 '전달했다'고 하면서 실제 등록 X 인 불일치 발생
-  if (!autoExtractedFallback && actions.length === 0) {
+  // AI 응답 실패(usedFallback)는 위에서 이미 시도했으므로 다시 보내지 않는다
+  if (!usedFallback && !autoExtractedFallback && actions.length === 0) {
     const recentUserText = conversation
       .filter((m) => m.role === 'user')
       .slice(-3)
@@ -1263,12 +1289,9 @@ async function send(question) {
           autoExtracted: true,
           needsNameFollowup: !info.name,
         });
-        autoExtractedFallback = {
-          name: info.name || null,
-          contact,
-          method,
-          preferredTime: info.time,
-        };
+        if (await deliverContact({ name: info.name, contact, once: true, type: 'PM 연락 요청 (대화에서 자동 추출)', lines: [info.time && `선호 시간: ${info.time}`, `대화: ${recentUserText.slice(0, 500)}`] })) {
+          autoExtractedFallback = { name: info.name || null, contact, method, preferredTime: info.time };
+        } else bubble(`⚠️ ${DELIVERY_FAILED.message}`, 'bot');
       }
     }
   }

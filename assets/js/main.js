@@ -9,6 +9,7 @@
 import { store, ensureSeed, fireAutomation } from './store.js';
 import { caseCard, faqItem, esc, coverOf, signature, toneStyle } from './templates.js';
 import { goTo, pauseScroll } from './animations.js';
+import { deliver } from './deliver.js';
 
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -234,18 +235,8 @@ leadForm?.addEventListener('submit', async (e) => {
   // 1-1. 🤖 자동화 — lead.new 룰 발화 → emailDrafts에 draft 생성
   try { fireAutomation('lead.new', { name: lead.name, email: lead.email, phone: lead.phone, leadId: lead.id }); } catch {}
 
-  // 2. Netlify Function 전송, 실패하면 메일 앱으로
-  let serverOk = false;
-  try {
-    const res = await fetch('/api/send-lead', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(lead),
-    });
-    serverOk = res.ok;
-  } catch {
-    serverOk = false;
-  }
+  // 2. 서버 보관 + 메일 알림. 둘 다 실패하면 메일 앱으로
+  const serverOk = await deliver(lead);
 
   lfSubmit.disabled = false;
   lfSubmit.textContent = '상담 요청 보내기';
