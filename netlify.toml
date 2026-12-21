@@ -78,6 +78,11 @@
     Cache-Control = "no-store"
 
 [[headers]]
+  for = "/cost"
+  [headers.values]
+    Cache-Control = "no-store"
+
+[[headers]]
   for = "/cost/*"
   [headers.values]
     Cache-Control = "no-store"
@@ -149,8 +154,7 @@
   to = "/blog.html"
   status = 200
 
-# 목록 페이지는 따로 없다. 주소를 줄여 들어오면 견적 계산기로
 [[redirects]]
   from = "/cost"
-  to = "/#pricing"
-  status = 302
+  to = "/cost.html"
+  status = 200

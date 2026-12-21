@@ -8,45 +8,11 @@
  */
 
 import { esc, faqItem, privacyConsent } from '../assets/js/templates.js';
-
-const ARROW = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>';
-const n = (v) => v.toLocaleString('ko-KR');
-/** 18375 → «1억 8,375만 원» */
-export const won = (man) => (man >= 10000 ? `${Math.floor(man / 10000)}억${man % 10000 ? ` ${n(man % 10000)}만` : ''} 원` : `${n(man)}만 원`);
-
-/** 견적 계산기(assets/js/calculator.js)와 같은 식 */
-const MULT = { mvp: 0.5, small: 0.75, medium: 1, large: 2 };
-export function estimate(rate, s) {
-  const base = (s.ps * rate.pages_simple + s.pc * rate.pages_complex + s.mb * rate.mod_basic + s.ma * rate.mod_advanced + s.it * rate.integrations) * MULT[s.tier || 'medium'];
-  const total = (base + (s.ai || []).reduce((sum, k) => sum + rate.ai[k], 0)) * (1 + rate.overhead_ratio);
-  return { total: Math.round(total), lo: Math.round(total * (1 - rate.range_ratio)), hi: Math.round(total * (1 + rate.range_ratio)) };
-}
-/** 이 구성을 채운 견적 계산기 주소 (calculator.js 가 읽는다) */
-export const calcLink = (s) => `/?calc=${[s.ps, s.pc, s.mb, s.ma, s.it, s.tier || 'medium', ...(s.ai || [])].join('.')}#pricing`;
-
-/* ---------- 조각 ---------- */
-const list = (items) => `<ul class="ticks">${items.map((x) => `<li>${x}</li>`).join('')}</ul>`;
-const sect = (title, body, id = '') => `<section class="cs"${id ? ` id="${id}"` : ''}><h2>${title}</h2><div class="cs-b">\n${body}\n</div></section>`;
-const versus = (a, b) => `<div class="versus"><div><h3>${a[0]}</h3>${list(a[1])}</div><div><h3>${b[0]}</h3>${list(b[1])}</div></div>`;
-const steps = (items) => `<ol class="csteps">${items.map(([t, h, p]) => `<li><b>${t}</b><h3>${h}</h3><p>${p}</p></li>`).join('')}</ol>`;
-
-/** 공개 단가로 계산한 예시 견적 세 칸 */
-const scopes = (rate, items) => `<div class="plans">
-${items.map((s) => { const e = estimate(rate, s); return `<article class="plan">
-  <h3>${s.name}</h3><p class="for">${s.who}</p>
-  <p class="price"><span class="num">${e.total >= 10000 ? (e.total / 10000).toFixed(2).replace(/0$/, '') : n(e.total)}</span>${e.total >= 10000 ? '억 원' : '만 원'}</p>
-  <p class="sub">${won(e.lo)} ~ ${won(e.hi)}</p>
-  ${list(s.has)}
-  <p class="mix">단순 화면 ${s.ps}, 복잡 화면 ${s.pc}, 기본 기능 ${s.mb}, 고급 기능 ${s.ma}${s.it ? `, 외부 연동 ${s.it}` : ''}${(s.ai || []).includes('agent') ? ', AI 에이전트' : ''}${s.tier === 'large' ? ' · 대규모 수준(2배)' : ''}</p>
-  <a class="tlink" href="${calcLink(s)}">이 구성으로 계산해 보기 ${ARROW}</a>
-</article>`; }).join('\n')}
-</div>`;
-const rateNote = (rate) => `<p class="fine">홈페이지에 공개한 단가로 계산한 예시입니다. 단순 화면 ${won(rate.pages_simple)}, 복잡 화면 ${won(rate.pages_complex)}, 기본 기능 ${won(rate.mod_basic)}, 고급 기능 ${won(rate.mod_advanced)}, 외부 연동 ${won(rate.integrations)}이며 QA·PM ${rate.overhead_ratio * 100}%를 더했습니다. 부가세 별도이고, 실제 견적은 요구사항을 확인한 뒤 ±${rate.range_ratio * 100}% 안에서 조정합니다.</p>`;
-
-const afterCare = '인도한 뒤 6개월은 개발 결함을 무상으로 고칩니다. 그 뒤에는 통상 개발비의 연 10~15%로 유지보수를 맡으실 수 있고, 소스코드를 넘겨 드리므로 다른 업체에 맡기셔도 됩니다.';
+import { ARROW, n, won, estimate, list, sect, versus, steps, scopes, rateNote, flow, afterCare, buildSteps } from './cost-kit.mjs';
+import { topicPages } from './cost-topics.mjs';
 
 /* ============================================================
-   세 페이지
+   협회·비영리, 제조, 임대 (앱·AI·업무 프로그램은 cost-topics.mjs)
    ============================================================ */
 export const costPages = (rate) => {
   const qms = [
@@ -62,14 +28,15 @@ export const costPages = (rate) => {
   const q = qms.map((s) => estimate(rate, s)), r = rental.map((s) => estimate(rate, s));
 
   return [
+    ...topicPages(rate),
     /* ------------------------------------------------------------ */
     {
-      slug: 'npo', cover: 'siren', nav: '비영리 후원관리', updated: '2026-12-22',
-      title: '비영리 후원관리 시스템 구축 비용', titleTail: '3,900만 원부터',
-      desc: '회원·후원 관리, 홈페이지, 문자 발송을 묶은 기본형은 구축비 3,900만 원, 월 39만 원입니다. 포함 항목과 3년 총비용, 월 구독형 프로그램이 나은 경우까지 정리했습니다.',
-      h1: '비영리 후원관리 시스템,<br>구축 비용은 얼마일까요?',
+      slug: 'npo', cover: 'siren', nav: '협회·비영리 회원관리', updated: '2026-12-22',
+      title: '회원관리·후원관리 시스템 구축 비용', titleTail: '협회·비영리 3,900만 원부터',
+      desc: '협회와 비영리 단체의 회원·후원 관리, 홈페이지, 문자 발송을 묶은 기본형은 구축비 3,900만 원, 월 39만 원입니다. 3년 총비용과 구독형 회원관리 프로그램이 나은 경우도 정리했습니다.',
+      h1: '회원·후원관리 시스템,<br>구축 비용은 얼마일까요?',
       num: '3,900', unit: '만 원부터',
-      lead: '회원, 후원, 발송, 홈페이지를 한 시스템으로 묶는 기본형의 구축비입니다. 월 운영비는 39만 원부터이고, 부가세 별도, 최소 약정은 12개월입니다.',
+      lead: '협회와 비영리 단체가 회원, 후원, 발송, 홈페이지를 한 시스템으로 묶는 기본형의 구축비입니다. 월 운영비는 39만 원부터이고, 부가세 별도, 최소 약정은 12개월입니다.',
       ask: '우리 단체는 얼마가 들지<br>항목별로 뽑아 드립니다.',
       askLead: '지금 쓰는 엑셀과 업무 흐름을 함께 보는 진단은 무료입니다. 꼭 필요한 범위만 골라 금액과 일정을 정리해 드립니다.',
       placeholder: '예: 정기 후원자 300명, 엑셀과 효성 CMS로 관리 중입니다.',
@@ -136,6 +103,7 @@ ${[
       ],
       faqs: [
         { q: '엑셀로 관리하던 후원자 명단도 옮겨 주나요?', a: '네. 회원과 후원 이력을 정리해 저희가 옮겨 드립니다. 파일 상태는 무료 진단에서 함께 확인합니다.' },
+        { q: '협회 홈페이지만 따로 만들 수도 있나요?', a: `네. 홈페이지만 필요하시면 묶음 요금 대신 공개 단가로 계산해 드립니다. 소개와 소식 화면 8개, 관리 화면 2개, 회원과 게시판 기능이면 약 ${won(estimate(rate, { ps: 8, pc: 2, mb: 2, ma: 0, it: 0 }).total)}입니다(부가세 별도). 회비와 회원 관리는 나중에 붙이실 수 있습니다.` },
         { q: '카드와 CMS 정기 출금이 모두 되나요?', a: '지금 운영 중인 시스템은 카드 정기결제, 효성 CMS, 계좌이체를 한 표에서 다룹니다. 결제 대행과 CMS 계약은 단체 명의로 맺고, 심사에 필요한 화면과 연동은 저희가 준비합니다.' },
         { q: '기부금 영수증도 발급되나요?', a: '운영 중인 시스템에는 납부 확인서 발급이 들어 있습니다. 기부금 영수증은 단체의 자격과 서식에 따라 달라지므로 진단 때 확인해 범위에 넣습니다.' },
         { q: 'AI가 후원자에게 마음대로 문자를 보내지는 않나요?', a: '보내지 않습니다. 대상과 건수, 문구를 먼저 보여 드리고 담당자가 승인한 것만 나갑니다. 누가 언제 승인했는지도 기록으로 남습니다.' },
@@ -184,18 +152,14 @@ ${[
 ${list(['LOT 단위 품질 지표와 이력 추적', '시정조치(CAPA) 절차 자동화', '생산 라인별 실시간 모니터링', 'React, Spring Boot, PostgreSQL, Kafka'])}
 <p class="fine">구성원이 수행·수주한 사업이며 금액은 계약 규모입니다. 고객사 내부 화면은 공개하지 않습니다.</p>
 <a class="tlink" href="/#cases">다른 레퍼런스 보기 ${ARROW}</a>`),
-        sect('정부 지원을 받을 수 있나요?', `<p>중소벤처기업부의 스마트공장 구축지원사업이 대표적입니다. 2027년 사업은 <b>2026년 12월 7일부터 2027년 1월 6일까지</b> 신청을 받습니다. 총 2,696억 원으로 1,021개사를 지원하고, 사업에 따라 한도는 최대 2억 원에서 12억 원입니다.</p>
+        sect('스마트공장 지원사업으로 만들 수 있나요?', `<p>중소벤처기업부의 스마트공장 구축지원사업이 대표적입니다. 2027년 사업은 <b>2026년 12월 7일부터 2027년 1월 6일까지</b> 신청을 받습니다. 총 2,696억 원으로 1,021개사를 지원하고, 사업에 따라 한도는 최대 2억 원에서 12억 원입니다.</p>
 <p>신청 자격과 공급기업 조건, 품질관리 시스템이 지원 범위에 드는지는 신청하는 분야마다 다르므로 공고문에서 먼저 확인하셔야 합니다.</p>
 <p class="fine">출처: <a href="https://eiec.kdi.re.kr/policy/materialView.do?num=289980" target="_blank" rel="noopener">중소벤처기업부 보도자료(2026년 11월 24일, KDI 경제정보센터)</a></p>`),
-        sect('이렇게 진행합니다', `${steps([
-          ['무료', '상담과 견적', '검사 양식과 업무 흐름을 보고 항목별 견적을 드립니다.'],
-          ['1~2주', '계약과 기획', '검수 기준과 인도 기준을 계약에 적고 화면을 설계합니다.'],
-          ['범위에 따라', '개발과 단계 검수', '매주 회의록으로 공유하고, 단계마다 검수에 합격해야 넘어갑니다.'],
-          ['2주', '검수와 인도', '합격한 날이 잔금 정산일입니다. 소스코드와 운영 매뉴얼을 넘깁니다.'],
-        ])}`),
+        sect('이렇게 진행합니다', buildSteps('검사 양식과 업무 흐름을 보고 항목별 견적을 드립니다.')),
       ],
       faqs: [
         { q: '엑셀로 쌓아 둔 검사 기록도 옮길 수 있나요?', a: '네. 지금 파일의 구조를 보고 시험 환경에 먼저 옮겨 확인한 뒤 실제 시스템으로 옮깁니다. 이관 결과는 확인서로 남깁니다.' },
+        { q: 'MES와 QMS는 무엇이 다른가요?', a: 'MES는 작업 지시와 생산 실적, 설비 상태를 다루고, QMS는 검사 기록과 부적합, 시정조치를 다룹니다. 생산량을 제때 알 수 없는 것이 문제면 MES부터, 불량 원인을 찾는 데 오래 걸리는 것이 문제면 QMS부터 시작하시길 권합니다. 둘을 이을 수 있게 LOT 번호 체계는 처음부터 하나로 정합니다.' },
         { q: '우리가 쓰는 ERP와 연결되나요?', a: `ERP가 자료를 주고받는 방법을 열어 두었는지에 따라 다릅니다. 계약 전에 확인하고, 연동은 1건에 ${won(rate.integrations)}으로 따로 견적합니다.` },
         { q: 'HACCP이나 ISO 심사에 쓸 수 있나요?', a: '심사에서 요구하는 기록을 남기고 찾는 기능은 만들 수 있고, 필요한 서식은 설계할 때 반영합니다. 다만 시스템이 인증을 보장하지는 않습니다.' },
         { q: 'AI가 사진으로 불량을 찾아낼 수 있나요?', a: `학습에 쓸 사진이 충분한지 먼저 확인해야 합니다. 처음에는 검사 기록 요약과 이상 신호 알림부터 붙이고, 사진 판정은 자료가 쌓인 뒤 시작하시길 권합니다. AI 에이전트는 ${won(rate.ai.agent)}, 자체 모델 학습은 ${won(rate.ai.finetune)}이 기준 단가입니다.` },
@@ -235,12 +199,7 @@ ${list(['LOT 단위 품질 지표와 이력 추적', '시정조치(CAPA) 절차 
 ${list(['예약 캘린더, 매물·매출·지출 관리', '숙소별 손익과 플랫폼별 매출 통계', '역할별 권한, 활동 기록, 백업과 복원', '예약률과 계절을 본 AI 가격 추천과 운영 요약', '구글 시트를 읽어 매물, 예약, 지출로 나눠 입력'])}
 <dl class="facts two"><div><dt>6개월 매출</dt><dd class="num">+37%</dd></div><div><dt>인건비</dt><dd class="num">−40%</dd></div></dl>
 <p class="fine">고객사가 6개월 동안 집계한 값입니다. 운영 방식에 따라 다르며 같은 결과를 보장하지 않습니다.</p>`),
-        sect('이렇게 진행합니다', `${steps([
-          ['무료', '상담과 견적', '지금 쓰는 파일과 업무 흐름을 보고 항목별 견적을 드립니다.'],
-          ['1~2주', '계약과 기획', '검수 기준과 인도 기준을 계약에 적고 화면을 설계합니다.'],
-          ['범위에 따라', '개발과 단계 검수', '매주 회의록으로 공유하고, 단계마다 검수에 합격해야 넘어갑니다.'],
-          ['2주', '검수와 인도', '합격한 날이 잔금 정산일입니다. 소스코드와 운영 매뉴얼을 넘깁니다.'],
-        ])}`),
+        sect('이렇게 진행합니다', buildSteps('지금 쓰는 파일과 업무 흐름을 보고 항목별 견적을 드립니다.')),
       ],
       faqs: [
         { q: '엑셀이나 구글 시트 자료를 옮길 수 있나요?', a: '네. HouseRentAms에는 구글 시트를 읽어 매물, 예약, 지출로 나눠 넣는 기능을 만들었습니다. 파일마다 구조가 달라 옮기기 전에 함께 확인합니다.' },
@@ -261,7 +220,7 @@ export function costMain(p, all) {
   return `<article class="cost">
   <header class="cost-hero">
     <div>
-      <p class="crumb"><a href="/">함께워크 AX</a><span>구축 비용</span></p>
+      <p class="crumb"><a href="/">함께워크 AX</a><span><a href="/cost">분야별 비용</a></span></p>
       <h1>${p.h1}</h1>
       <p class="from"><span class="num">${p.num}</span>${p.unit}</p>
       <p class="lead">${p.lead}</p>
@@ -292,6 +251,17 @@ ${all.filter((x) => x.slug !== p.slug).map((x) => `    <a href="/cost/${x.slug}"
   </nav>
 </article>`;
 }
+
+/** 목록 페이지 /cost */
+export const hubMain = (all) => `<article class="cost hub">
+  <header><p class="crumb"><a href="/">함께워크 AX</a><span>분야별 비용</span></p>
+    <h1>분야별 개발 비용</h1>
+    <p class="lead">만들려는 것과 가까운 분야를 고르시면 규모별 예시 견적, 금액을 가르는 항목, 만들지 않아도 되는 경우를 보실 수 있습니다.</p></header>
+  <nav class="more" aria-label="분야별 개발 비용">
+${all.map((x) => `    <a href="/cost/${x.slug}"><img src="/assets/images/covers/${x.cover}-sm.webp" alt="" width="720" height="540" decoding="async"><b>${x.nav}</b><span>${x.num}${x.unit}</span></a>`).join('\n')}
+  </nav>
+  <p class="hub-calc"><a class="btn" href="/#pricing">견적 계산기로 직접 계산하기</a><a class="tlink" href="/#contact">30분 무료 상담</a></p>
+</article>`;
 
 /** AI용 전체 텍스트에 넣을 순수 글 */
 export const plain = (html) => html.replace(/<h2[^>]*>/g, '\n\n### ').replace(/<h3[^>]*>/g, '\n\n#### ').replace(/<\/(h2|h3|p|li|tr|dd|figcaption|summary)>/g, '\n').replace(/<\/(td|th|dt|b)>/g, ' ').replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/[ \t]+/g, ' ').replace(/ *\n */g, '\n').replace(/\n{3,}/g, '\n\n').trim();

@@ -11,7 +11,7 @@
  *   index.html           로고 심볼, 레퍼런스 카드, FAQ, 구조화 데이터(JSON-LD)
  *   blog.html            글 목록
  *   blog/<slug>.html     글 본문 (구조화 데이터 포함)
- *   cost/<slug>.html     분야별 구축 비용 (내용은 scripts/cost-pages.mjs)
+ *   cost.html, cost/<slug>.html   분야별 개발 비용 목록과 각 페이지 (내용은 scripts/cost-pages.mjs, cost-topics.mjs)
  *   privacy.html         개인정보 처리방침 (내용은 scripts/privacy-page.mjs)
  *   llms.txt             AI용 요약
  *   llms-full.txt        AI용 전체 정보
@@ -22,7 +22,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { caseCard, faqItem, privacyConsent, esc } from '../assets/js/templates.js';
-import { costPages, costMain, plain } from './cost-pages.mjs';
+import { costPages, costMain, hubMain, plain } from './cost-pages.mjs';
 import { PRIVACY, privacyMain } from './privacy-page.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -236,7 +236,7 @@ for (const p of costs) {
     .replace(/(<meta property="og:url" content=")[^"]*/, `$1${url}`)
     .replace(/(<meta property="og:image" content=")[^"]*/, `$1${og}`)
     .replace(/(<link rel="canonical" href=")[^"]*/, `$1${url}`)
-    .replace(/<link rel="stylesheet" href="\/assets\/css\/blog\.css[^>]*>/, '$&\n<link rel="stylesheet" href="/assets/css/cost.css?v=1">')
+    .replace(/<link rel="stylesheet" href="\/assets\/css\/blog\.css[^>]*>/, '$&\n<link rel="stylesheet" href="/assets/css/cost.css?v=2">')
     .replace('<a href="/blog" aria-current="true">', '<a href="/blog">').replace('<a href="/#pricing">견적</a>', '<a href="/#pricing" aria-current="true">견적</a>')
     .replace('href="/#contact">30분 무료 상담', 'href="#ask">무료로 견적 받기')
     .replace('<main class="blog-main">', '<main class="cost-main">')
@@ -246,10 +246,29 @@ for (const p of costs) {
     { '@type': 'WebPage', '@id': `${url}#page`, url, name: title, description: p.desc, inLanguage: 'ko-KR', dateModified: p.updated, isPartOf: { '@id': `${SITE}/#website` }, about: { '@id': `${url}#service` }, primaryImageOfPage: { '@type': 'ImageObject', url: og, width: 1200, height: 630 } },
     { '@type': 'Service', '@id': `${url}#service`, name: p.title.replace(/ (구축|개발) 비용$/, ' $1'), description: p.desc, provider: { '@id': `${SITE}/#org` }, areaServed: 'KR', offers: p.offers.map(([name, man]) => ({ '@type': 'Offer', name, priceCurrency: 'KRW', price: man * 10000, url })) },
     { '@type': 'FAQPage', '@id': `${url}#faq`, mainEntity: p.faqs.map((x) => ({ '@type': 'Question', name: x.q, acceptedAnswer: { '@type': 'Answer', text: x.a } })) },
-    { '@type': 'BreadcrumbList', itemListElement: [['함께워크 AX', `${SITE}/`], [p.title, url]].map(([name, item], i) => ({ '@type': 'ListItem', position: i + 1, name, item })) },
+    { '@type': 'BreadcrumbList', itemListElement: [['함께워크 AX', `${SITE}/`], ['분야별 개발 비용', `${SITE}/cost`], [p.title, url]].map(([name, item], i) => ({ '@type': 'ListItem', position: i + 1, name, item })) },
     org,
   ]));
   write(`cost/${p.slug}.html`, t);
+}
+{
+  const url = `${SITE}/cost`, title = '앱·AI·ERP·협회 시스템 분야별 개발 비용 | 함께워크 AX', desc = `앱 개발, AI 개발, 업무 프로그램과 ERP, 협회·비영리 회원관리, 품질관리, 임대관리까지 분야별 예시 견적을 공개합니다. 규모별 금액과 만들지 않아도 되는 경우를 함께 정리했습니다.`;
+  let t = read('blog.html')
+    .replace(/<title>[\s\S]*?<\/title>/, `<title>${title}</title>`)
+    .replace(/(<meta (?:name="description"|property="og:description") content=")[^"]*/g, `$1${esc(desc)}`)
+    .replace(/(<meta property="og:title" content=")[^"]*/, `$1${title}`)
+    .replace(/(<meta property="og:url" content=")[^"]*/, `$1${url}`)
+    .replace(/(<link rel="canonical" href=")[^"]*/, `$1${url}`)
+    .replace(/<link rel="stylesheet" href="\/assets\/css\/blog\.css[^>]*>/, '$&\n<link rel="stylesheet" href="/assets/css/cost.css?v=2">')
+    .replace('<a href="/blog" aria-current="true">', '<a href="/blog">').replace('<a href="/#pricing">견적</a>', '<a href="/#pricing" aria-current="true">견적</a>')
+    .replace('<main class="blog-main">', '<main class="cost-main">')
+    .replace(/<!-- app -->[\s\S]*?<!-- \/app -->/, () => `<!-- app -->\n${hubMain(costs)}\n<!-- /app -->`)
+    .replace(/<!-- script -->[\s\S]*?<!-- \/script -->/, '');
+  t = inject(t, 'jsonld', ld([
+    { '@type': 'CollectionPage', '@id': `${url}#page`, url, name: title, description: desc, inLanguage: 'ko-KR', isPartOf: { '@id': `${SITE}/#website` }, mainEntity: { '@type': 'ItemList', itemListElement: costs.map((p, i) => ({ '@type': 'ListItem', position: i + 1, name: p.title, url: `${SITE}/cost/${p.slug}` })) } },
+    org,
+  ]));
+  write('cost.html', t);
 }
 
 /* ============================================================
@@ -263,7 +282,7 @@ for (const p of costs) {
     .replace(/(<meta property="og:title" content=")[^"]*/, `$1${title}`)
     .replace(/(<meta property="og:url" content=")[^"]*/, `$1${url}`)
     .replace(/(<link rel="canonical" href=")[^"]*/, `$1${url}`)
-    .replace(/<link rel="stylesheet" href="\/assets\/css\/blog\.css[^>]*>/, '$&\n<link rel="stylesheet" href="/assets/css/cost.css?v=1">')
+    .replace(/<link rel="stylesheet" href="\/assets\/css\/blog\.css[^>]*>/, '$&\n<link rel="stylesheet" href="/assets/css/cost.css?v=2">')
     .replace('<a href="/blog" aria-current="true">', '<a href="/blog">')
     .replace('<main class="blog-main">', '<main class="cost-main">')
     .replace(/<!-- app -->[\s\S]*?<!-- \/app -->/, () => `<!-- app -->\n${privacyMain(FACTS)}\n<!-- /app -->`)
@@ -293,7 +312,9 @@ ${FACTS.points.map((p) => `- ${p}`).join('\n')}
 - [상담 신청](${SITE}/#contact): 30분 무료, 24시간 안에 회신
 - [전체 정보(텍스트)](${SITE}/llms-full.txt): 한 파일로 정리한 상세 정보
 
-## 분야별 구축 비용
+## 분야별 개발 비용
+
+목록: ${SITE}/cost
 
 ${costs.map((p) => `- [${p.title}](${SITE}/cost/${p.slug}): ${p.facts}`).join('\n')}
 
@@ -363,7 +384,7 @@ ${posts.map((p) => `- [${p.title}](${SITE}/blog/${p.slug}) (${p.author}, ${p.pub
 /* ============================================================
    사이트맵
    ============================================================ */
-const urls = [[`${SITE}/`, FACTS.updated, '1.0'], ...costs.map((p) => [`${SITE}/cost/${p.slug}`, p.updated, '0.9']), [`${SITE}/blog`, posts[0]?.published_at || FACTS.updated, '0.7'], ...posts.map((p) => [`${SITE}/blog/${p.slug}`, p.updatedAt?.slice(0, 10) || p.published_at, '0.6'])];
+const urls = [[`${SITE}/`, FACTS.updated, '1.0'], [`${SITE}/cost`, costs[0].updated, '0.8'], ...costs.map((p) => [`${SITE}/cost/${p.slug}`, p.updated, '0.9']), [`${SITE}/blog`, posts[0]?.published_at || FACTS.updated, '0.7'], ...posts.map((p) => [`${SITE}/blog/${p.slug}`, p.updatedAt?.slice(0, 10) || p.published_at, '0.6'])];
 write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls.map(([loc, mod, pr]) => `  <url>\n    <loc>${loc}</loc>\n    <lastmod>${mod}</lastmod>\n    <priority>${pr}</priority>\n  </url>`).join('\n')}

@@ -42,7 +42,7 @@ HamkkeWorkSi/
 ├── admin.html              # 어드민 SPA (13개 뷰 + 챗봇 위젯)
 ├── portal.html             # 클라이언트 포털
 ├── blog.html               # 블로그
-├── cost/                   # 분야별 구축 비용 (npo·qms·rental) — 직접 고치지 말 것. 내용은 scripts/cost-pages.mjs
+├── cost.html, cost/        # 분야별 개발 비용 목록과 6장 (app·ai·erp·npo·qms·rental) — 직접 고치지 말 것. 내용은 scripts/cost-pages.mjs, cost-topics.mjs
 ├── privacy.html            # 개인정보 처리방침 — 직접 고치지 말 것. 내용은 scripts/privacy-page.mjs
 ├── forms.html              # 상담 접수용 숨은 폼 (Netlify Forms가 배포 때 읽는다 — 지우면 메일 알림이 끊긴다)
 ├── d5f095cd….txt           # 검색엔진 알림(IndexNow) 소유 확인 파일 — 지우지 말 것
@@ -223,9 +223,12 @@ netlify deploy --prod --dir .
 
 - 구조화 데이터: Organization(옛 이름은 `alternateName`), Person 2명, WebSite, OfferCatalog(단가), ItemList(레퍼런스), FAQPage, BlogPosting
 - `robots.txt`: AI 크롤러 명시 허용, 관리자·포털·백업 차단
-- **분야별 구축 비용 페이지** `/cost/npo` · `/cost/qms` · `/cost/rental` (2026-12-22): 좁은 검색어로 들어온 발주자에게 금액부터 답하는 페이지. 내용은 `scripts/cost-pages.mjs`, 모양은 `assets/css/cost.css`, 폼은 `assets/js/cost.js`
-  - 금액 규칙: 비영리는 PM이 2026-11-06 확정한 요금(tbfa.co.kr/2와 동일). 나머지는 `seed.json` 공개 단가로 **계산**하므로 단가를 바꾸고 prerender를 돌리면 함께 바뀐다. 금액을 손으로 적지 말 것
-  - 새 분야를 더할 때: `costPages()`에 항목 추가 → prerender → 공유 이미지 `assets/images/og-cost-<slug>.jpg`(1200×630) 만들기 → 메인 `.cost-links`와 `blog.html` 바닥글에 링크
+- **분야별 개발 비용 페이지** `/cost`(목록)와 `/cost/app` · `ai` · `erp` · `npo` · `qms` · `rental` (2026-12-22): 비용을 검색한 발주자에게 금액부터 답하는 페이지. 내용은 `scripts/cost-topics.mjs`(앱·AI·업무 프로그램)와 `scripts/cost-pages.mjs`(나머지), 공용 계산식과 표는 `scripts/cost-kit.mjs`, 모양은 `assets/css/cost.css`, 폼은 `assets/js/cost.js`
+  - **주제는 검색량을 보고 고른다.** 네이버 월간 검색량(2026-12-22, AM 키워드 도구): 어플제작비용 430 · 앱개발비용 410 · 어플개발비용 280 / AI개발 390 · AI앱개발 220 · AX컨설팅 210 · AI업체 200 / 전자결재시스템 620 · 프로그램개발 290 · ERP개발 150 / 스마트공장지원사업 720 · QMS 1,040 · 회원관리프로그램 320. 후원관리프로그램·숙소관리프로그램은 10 미만이라 검색 유입보다 영업 자료로 쓴다
+  - 아직 만들지 않은 큰 주제: 홈페이지제작비용 1,490 · 홈페이지제작업체 4,660 (단가가 작은 일이라 PM 판단 필요), 병원홈페이지제작 3,370 (레퍼런스 없음), MES시스템 2,190
+  - `/cost/ai`의 월 사용료 표는 Gemini 3.8 Flash 2027년 1월 단가 기준이다. 단가가 바뀌면 `cost-topics.mjs`의 `use` 값을 고칠 것. `/cost/app`의 크몽·애플·구글 수치는 원문을 확인하고 출처를 달았다
+  - 금액 규칙: 협회·비영리는 PM이 2026-11-06 확정한 요금(tbfa.co.kr/2와 동일). 나머지는 `seed.json` 공개 단가로 **계산**하므로 단가를 바꾸고 prerender를 돌리면 함께 바뀐다. 금액을 손으로 적지 말 것
+  - 새 분야를 더할 때: `topicPages()`에 항목 추가 → prerender → 공유 이미지 `assets/images/og-cost-<slug>.jpg`(1200×630) 만들기 → 메인 `.cost-links`와 `blog.html` 바닥글에 링크
   - `/cost/qms`의 정부 지원 문단은 2027년 공고(신청 2026-12-07~2027-01-06) 기준이다. **새 공고가 나오면 날짜와 금액을 고칠 것**
   - 아워홈 화면 이미지(`cases/ourhome.webp`)는 코드로 그린 목업이다. 실제 화면이라고 쓰지 말 것
 - **배포가 끝나면** `node scripts/indexnow.mjs` — 바뀐 주소를 네이버·Bing에 바로 알린다(무료, 계정 없음). 구글은 이 방식을 받지 않아 서치콘솔에서 따로 요청
