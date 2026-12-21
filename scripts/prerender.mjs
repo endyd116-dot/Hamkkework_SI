@@ -59,6 +59,8 @@ const FACTS = {
   one: '함께워크 AX는 대기업 SI를 수행한 기획자와 보안·플랫폼 풀스택 개발자가 직접 만드는 SI·AI 구축 팀입니다. 플랫폼 구축, AI 에이전트 도입, AX(AI Transformation) 전환, 운영·유지보수를 외주 없이 맡습니다.',
   slogan: '대기업 SI 결과물, 1/2 가격에. 그리고 AI까지.',
   email: 'endy0718@naver.com', tel: '010-2807-5242', telIntl: '+82-10-2807-5242',
+  /* 사업자등록증(2026-07-08 발급) 기준. 함께워크 ON(744-35-01509)과는 다른 사업자다 */
+  biz: { no: '869-77-00639', ceo: '박두용', region: '서울특별시', city: '강서구', street: '공항대로 426, 6층 619호 (화곡동, VIP빌딩)' },
   points: [
     '외주 0%. 계약한 기획자와 개발자가 직접 만듭니다.',
     '구성원 누적 수주 38억 원 이상. 아워홈 TQMS 10억, 신세계 LCMS 8억, 아워홈 밀케어 5억, 대한의사협회 5억은 모두 경쟁입찰 1위로 수주했습니다.',
@@ -101,6 +103,9 @@ const org = {
   logo: { '@type': 'ImageObject', url: abs('assets/images/icon-512.png'), width: 512, height: 512 },
   image: abs('assets/images/og-hamkkework-ax.jpg'),
   description: FACTS.one, slogan: FACTS.slogan, email: FACTS.email, telephone: FACTS.telIntl,
+  legalName: FACTS.name, founder: { '@id': `${SITE}/#pm` },
+  identifier: { '@type': 'PropertyValue', name: '사업자등록번호', value: FACTS.biz.no },
+  address: { '@type': 'PostalAddress', streetAddress: FACTS.biz.street, addressLocality: FACTS.biz.city, addressRegion: FACTS.biz.region, addressCountry: 'KR' },
   areaServed: { '@type': 'Country', name: '대한민국' },
   knowsAbout: ['SI', '시스템 통합', '플랫폼 구축', 'AI 에이전트', 'AX 전환', 'AI Transformation', 'RAG', '업무 자동화', '망분리', '금융권 보안 SI'],
   contactPoint: { '@type': 'ContactPoint', contactType: 'sales', email: FACTS.email, telephone: FACTS.telIntl, availableLanguage: ['ko'], areaServed: 'KR' },
@@ -326,6 +331,8 @@ ${posts.map((p) => `- [${p.title}](${SITE}/blog/${p.slug})`).join('\n')}
 
 - 메일: ${FACTS.email}
 - 전화: ${FACTS.tel} (박두용 PM)
+- 사업자: ${FACTS.name}, 대표 ${FACTS.biz.ceo}, 사업자등록번호 ${FACTS.biz.no}
+- 주소: ${FACTS.biz.region} ${FACTS.biz.city} ${FACTS.biz.street}
 `);
 
 write('llms-full.txt', `# ${FACTS.name} 전체 정보
@@ -335,7 +342,9 @@ write('llms-full.txt', `# ${FACTS.name} 전체 정보
 - 이름: ${FACTS.name} (이전 이름: 함께워크_SI)
 - 웹사이트: ${SITE}/
 - 메일: ${FACTS.email} / 전화: ${FACTS.tel}
-- 지역: 대한민국
+- 사업자: 대표 ${FACTS.biz.ceo}, 사업자등록번호 ${FACTS.biz.no}
+- 주소: ${FACTS.biz.region} ${FACTS.biz.city} ${FACTS.biz.street}
+- 서비스 지역: 대한민국
 - 최종 갱신: ${FACTS.updated}
 
 ## 요약

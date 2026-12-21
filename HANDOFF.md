@@ -42,7 +42,7 @@ HamkkeWorkSi/
 ├── admin.html              # 어드민 SPA (13개 뷰 + 챗봇 위젯)
 ├── portal.html             # 클라이언트 포털
 ├── blog.html               # 블로그
-├── cost.html, cost/        # 분야별 개발 비용 목록과 6장 (app·ai·erp·npo·qms·rental) — 직접 고치지 말 것. 내용은 scripts/cost-pages.mjs, cost-topics.mjs
+├── cost.html, cost/        # 분야별 개발 비용 목록과 7장 (app·ai·erp·web·npo·qms·rental) — 직접 고치지 말 것. 내용은 scripts/cost-pages.mjs, cost-topics.mjs
 ├── privacy.html            # 개인정보 처리방침 — 직접 고치지 말 것. 내용은 scripts/privacy-page.mjs
 ├── forms.html              # 상담 접수용 숨은 폼 (Netlify Forms가 배포 때 읽는다 — 지우면 메일 알림이 끊긴다)
 ├── d5f095cd….txt           # 검색엔진 알림(IndexNow) 소유 확인 파일 — 지우지 말 것
@@ -223,9 +223,9 @@ netlify deploy --prod --dir .
 
 - 구조화 데이터: Organization(옛 이름은 `alternateName`), Person 2명, WebSite, OfferCatalog(단가), ItemList(레퍼런스), FAQPage, BlogPosting
 - `robots.txt`: AI 크롤러 명시 허용, 관리자·포털·백업 차단
-- **분야별 개발 비용 페이지** `/cost`(목록)와 `/cost/app` · `ai` · `erp` · `npo` · `qms` · `rental` (2026-12-22): 비용을 검색한 발주자에게 금액부터 답하는 페이지. 내용은 `scripts/cost-topics.mjs`(앱·AI·업무 프로그램)와 `scripts/cost-pages.mjs`(나머지), 공용 계산식과 표는 `scripts/cost-kit.mjs`, 모양은 `assets/css/cost.css`, 폼은 `assets/js/cost.js`
+- **분야별 개발 비용 페이지** `/cost`(목록)와 `/cost/app` · `ai` · `erp` · `web` · `npo` · `qms` · `rental` (2026-12-22): 비용을 검색한 발주자에게 금액부터 답하는 페이지. 내용은 `scripts/cost-topics.mjs`(앱·AI·업무 프로그램)와 `scripts/cost-pages.mjs`(나머지), 공용 계산식과 표는 `scripts/cost-kit.mjs`, 모양은 `assets/css/cost.css`, 폼은 `assets/js/cost.js`
   - **주제는 검색량을 보고 고른다.** 네이버 월간 검색량(2026-12-22, AM 키워드 도구): 어플제작비용 430 · 앱개발비용 410 · 어플개발비용 280 / AI개발 390 · AI앱개발 220 · AX컨설팅 210 · AI업체 200 / 전자결재시스템 620 · 프로그램개발 290 · ERP개발 150 / 스마트공장지원사업 720 · QMS 1,040 · 회원관리프로그램 320. 후원관리프로그램·숙소관리프로그램은 10 미만이라 검색 유입보다 영업 자료로 쓴다
-  - 아직 만들지 않은 큰 주제: 홈페이지제작비용 1,490 · 홈페이지제작업체 4,660 (단가가 작은 일이라 PM 판단 필요), 병원홈페이지제작 3,370 (레퍼런스 없음), MES시스템 2,190
+  - 홈페이지만 만드는 일도 받는다(PM 결정, 홈페이지제작비용 월 1,490). 아직 만들지 않은 큰 주제: 병원홈페이지제작 3,370 (레퍼런스 없음), MES시스템 2,190
   - `/cost/ai`의 월 사용료 표는 Gemini 3.8 Flash 2027년 1월 단가 기준이다. 단가가 바뀌면 `cost-topics.mjs`의 `use` 값을 고칠 것. `/cost/app`의 크몽·애플·구글 수치는 원문을 확인하고 출처를 달았다
   - 금액 규칙: 협회·비영리는 PM이 2026-11-06 확정한 요금(tbfa.co.kr/2와 동일). 나머지는 `seed.json` 공개 단가로 **계산**하므로 단가를 바꾸고 prerender를 돌리면 함께 바뀐다. 금액을 손으로 적지 말 것
   - 새 분야를 더할 때: `topicPages()`에 항목 추가 → prerender → 공유 이미지 `assets/images/og-cost-<slug>.jpg`(1200×630) 만들기 → 메인 `.cost-links`와 `blog.html` 바닥글에 링크
@@ -326,6 +326,8 @@ PM 승인으로 반영했다.
 - **결제 조건 30·40·30 → 30·30·40** (계약 · 디자인 확정 · 검수 합격). 사업소개서(tbfa.co.kr/1)와 맞췄다. `admin-views.js`의 `payTerms()`가 **2026-12-22 전에 만든 견적서는 옛 조건 그대로** 출력한다. 이 갈림을 없애지 말 것
 - **보이는 메일 endy116 → endy0718@naver.com**
 - `store.js` `VERSION 3 → 4`: 방문자·운영자 브라우저에 저장된 값 중 **기본값 그대로인 것만** 새 값으로 바꾼다(`updateTerms()`). PM이 고친 값은 그대로 둔다
+- **사업자 정보**: 함께워크 AX(869-77-00639, 대표 박두용, 공항대로 426 6층 619호, 개업 2026-07-01). **함께워크 ON(744-35-01509, 618호)과 다른 사업자다.** 바닥글(`index.html`, `blog.html`), 구조화 데이터·llms(`prerender.mjs`의 `FACTS.biz`), 처리방침, 새 견적서(`admin-views.js`)에 들어 있다. 등록증의 생년월일은 공개하지 않는다
+- **스마트공장 지원사업**: 지원금은 공장이 있는 제조기업이 신청한다. 우리는 «공급기업»으로만 참여할 수 있고, 아직 POOL에 등록돼 있지 않다(PM 확인). 등록은 상시 접수(smart-factory.kr 공지 1077). 등록되면 `/cost/qms`의 지원사업 문단을 고칠 것
 - **개인정보 처리방침** `/privacy`. 저장 위치나 보내는 항목이 바뀌면 `scripts/privacy-page.mjs`도 함께 고칠 것
 - **방문 측정** `visit.js`: AM의 `track.js`는 다른 주소의 사이트에서 브라우저가 막아(CORS) 쓰지 않는다. `metadata.site='siax'`는 AM이 홈페이지 방문을 구분하는 표시라 바꾸지 말 것
 - 🐞 **«1분 AI 진단» 단추 2개가 끊겨 있었다.** AM에 `si-ax-diagnosis` 진단이 없어 «페이지를 찾을 수 없습니다»가 떴다(AM 방문 기록상 2026-07-13이 마지막). 지금 열리는 «1분 AI 에이전트 유형 테스트»(`/l/magnet.html?slug=m-359`)로 바꿨다. **AM 주소를 옮길 때는 눌러서 확인할 것** (`/l/?slug=m-359`도 열리지 않는다)

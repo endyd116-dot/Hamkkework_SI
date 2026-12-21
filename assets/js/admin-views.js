@@ -1022,7 +1022,7 @@ async function generateQuotePdf(id) {
           <div style="margin-top:10px;font-size:12px;color:#4B5563;line-height:1.7">
             담당 · ${escapeHtml(s.pm || '박단용')}<br>
             E-MAIL · ${escapeHtml(s.email || 'endy0718@naver.com')}<br>
-            TEL · ${escapeHtml(s.phone || '010-2807-5242')}
+            TEL · ${escapeHtml(s.phone || '010-2807-5242')}${String(q.createdAt || '') >= '2026-12-22' ? '<br>\n            사업자등록번호 · 869-77-00639' : ''}
           </div>
         </div>
         <div style="text-align:right;font-size:10px;color:#9CA3AF;line-height:1.5">

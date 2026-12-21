@@ -88,6 +88,7 @@
 .more { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px clamp(16px, 1.8vw, 32px); padding-top: clamp(44px, 5vw, 84px); border-top: 1px solid var(--line); }
 .more h2 { grid-column: 1 / -1; font-size: clamp(20px, 1.7vw, 28px); letter-spacing: -.045em; font-weight: 640; }
 .more a { display: grid; align-content: start; gap: 4px; } .more img { width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; border-radius: var(--r); margin-bottom: 12px; } .more b { font-size: 19px; letter-spacing: -.04em; font-weight: 640; } .more span { color: var(--fg-3); font-size: 15.5px; } .more a:hover b { color: var(--accent); }
+.cost:not(.hub) .more .calc { grid-column: 1 / -1; min-height: 0; }
 .more .calc { align-content: end; padding: clamp(20px, 1.8vw, 30px); border-radius: var(--r); color: #fff; background: linear-gradient(140deg, #0C2E5E, #1A7AB4 72%, #35BFCF); } .more .calc span { color: rgba(255, 255, 255, .86); } .more .calc:hover b { color: #fff; }
 
 @media (max-width: 1080px) { .csteps { grid-template-columns: 1fr 1fr; } }

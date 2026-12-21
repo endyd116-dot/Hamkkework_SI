@@ -153,7 +153,7 @@ ${list(['LOT 단위 품질 지표와 이력 추적', '시정조치(CAPA) 절차 
 <p class="fine">구성원이 수행·수주한 사업이며 금액은 계약 규모입니다. 고객사 내부 화면은 공개하지 않습니다.</p>
 <a class="tlink" href="/#cases">다른 레퍼런스 보기 ${ARROW}</a>`),
         sect('스마트공장 지원사업으로 만들 수 있나요?', `<p>중소벤처기업부의 스마트공장 구축지원사업이 대표적입니다. 2027년 사업은 <b>2026년 12월 7일부터 2027년 1월 6일까지</b> 신청을 받습니다. 총 2,696억 원으로 1,021개사를 지원하고, 사업에 따라 한도는 최대 2억 원에서 12억 원입니다.</p>
-<p>신청 자격과 공급기업 조건, 품질관리 시스템이 지원 범위에 드는지는 신청하는 분야마다 다르므로 공고문에서 먼저 확인하셔야 합니다.</p>
+<p>지원금은 공장을 운영하는 중소·중견 제조기업이 신청하고, 시스템은 <a href="https://www.smart-factory.kr/usr/np/nm/ma/noticeMatterDetail?bbsCd=00000002&amp;bbsSn=1077&amp;bizClsfCd=SE010001" target="_blank" rel="noopener">공급기업 POOL</a>에 등록된 업체와 함께 만들어야 합니다. 품질관리 시스템이 지원 범위에 드는지는 분야마다 다릅니다. 저희와 진행하실 때 지원금을 쓸 수 있는지는 상담에서 먼저 확인해 드립니다.</p>
 <p class="fine">출처: <a href="https://eiec.kdi.re.kr/policy/materialView.do?num=289980" target="_blank" rel="noopener">중소벤처기업부 보도자료(2026년 11월 24일, KDI 경제정보센터)</a></p>`),
         sect('이렇게 진행합니다', buildSteps('검사 양식과 업무 흐름을 보고 항목별 견적을 드립니다.')),
       ],
@@ -259,8 +259,9 @@ export const hubMain = (all) => `<article class="cost hub">
     <p class="lead">만들려는 것과 가까운 분야를 고르시면 규모별 예시 견적, 금액을 가르는 항목, 만들지 않아도 되는 경우를 보실 수 있습니다.</p></header>
   <nav class="more" aria-label="분야별 개발 비용">
 ${all.map((x) => `    <a href="/cost/${x.slug}"><img src="/assets/images/covers/${x.cover}-sm.webp" alt="" width="720" height="540" decoding="async"><b>${x.nav}</b><span>${x.num}${x.unit}</span></a>`).join('\n')}
+    <a class="calc" href="/#pricing"><b>견적 계산기</b><span>화면과 기능을 골라 바로 계산하기</span></a>
+    <a class="calc" href="/#contact"><b>30분 무료 상담</b><span>무엇이 필요한지 모르셔도 됩니다</span></a>
   </nav>
-  <p class="hub-calc"><a class="btn" href="/#pricing">견적 계산기로 직접 계산하기</a><a class="tlink" href="/#contact">30분 무료 상담</a></p>
 </article>`;
 
 /** AI용 전체 텍스트에 넣을 순수 글 */

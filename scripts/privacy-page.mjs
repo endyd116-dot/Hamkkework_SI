@@ -17,7 +17,7 @@ export const privacyMain = (f) => `<article class="cost policy">
   <header>
     <p class="crumb"><a href="/">함께워크 AX</a><span>개인정보 처리방침</span></p>
     <h1>개인정보 처리방침</h1>
-    <p class="lead">함께워크 AX는 「개인정보 보호법」에 따라 홈페이지(siax.tbfa.co.kr)에서 받는 정보를 아래와 같이 다룹니다. 2026년 12월 22일부터 시행합니다.</p>
+    <p class="lead">함께워크 AX(대표 ${f.biz.ceo}, 사업자등록번호 ${f.biz.no})는 「개인정보 보호법」에 따라 홈페이지(siax.tbfa.co.kr)에서 받는 정보를 아래와 같이 다룹니다. 2026년 12월 22일부터 시행합니다.</p>
   </header>
 ${cs('받는 정보와 보관 기간', `${table(['구분', '항목', '쓰는 곳', '보관 기간'], [
   ['상담·견적 요청', '이름, 이메일 또는 전화번호. 선택: 회사·단체명, 상담 내용, 계산한 견적', '상담 회신, 견적과 제안서 작성', '접수일부터 5년'],
