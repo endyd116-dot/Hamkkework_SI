@@ -31,6 +31,9 @@ let rates = {
   tiers: DEFAULT_QUALITY_TIERS,
 };
 
+/* 방문자가 규모를 직접 고르거나 링크로 받아 왔으면, 뒤늦게 불러온 기본 규모로 되돌리지 않는다 */
+let tierPicked = false;
+
 function loadRates() {
   const r = store.pricing.get();
   if (r && Object.keys(r).length) {
@@ -41,7 +44,7 @@ function loadRates() {
       tiers: Array.isArray(r.tiers) && r.tiers.length ? r.tiers : DEFAULT_QUALITY_TIERS,
     };
   }
-  if (r && r.activeTier) state.tier = r.activeTier;
+  if (!tierPicked && r && r.activeTier) state.tier = r.activeTier;
 }
 
 function getActiveTier() {
@@ -118,6 +121,7 @@ function renderTierUI() {
   grid.querySelectorAll('.calc-tier-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
       state.tier = btn.dataset.tier;
+      tierPicked = true;
       renderTierUI();
       render();
     });
@@ -199,11 +203,31 @@ function wireControls() {
   }
 }
 
+/** /?calc=4.4.2.2.0.medium.agent#pricing — 비용 페이지의 «이 구성으로 계산해 보기» (scripts/cost-pages.mjs calcLink) */
+function fromLink() {
+  const q = new URLSearchParams(location.search).get('calc');
+  if (!q) return;
+  const [ps, pc, mb, ma, it, tier, ...ai] = q.split('.');
+  ['pages_simple', 'pages_complex', 'mod_basic', 'mod_advanced', 'integrations'].forEach((k, i) => {
+    state[k] = Math.min(99, Math.max(0, parseInt([ps, pc, mb, ma, it][i], 10) || 0));
+    const el = document.getElementById('val_' + k);
+    if (el) el.textContent = state[k];
+  });
+  if (rates.tiers.some((t) => t.id === tier)) { state.tier = tier; tierPicked = true; }
+  document.querySelectorAll('.calc-check').forEach((lab) => {
+    const on = ai.includes(lab.dataset.ai);
+    state.ai[lab.dataset.ai] = on; lab.querySelector('input').checked = on; lab.classList.toggle('on', on);
+  });
+  renderTierUI();
+  render();
+}
+
 export function bootCalculator() {
   loadRates();
   wireControls();
   renderTierUI();
   render();
+  fromLink();
 
   // 어드민에서 가격/가중치 변경 시 즉시 재반영
   window.addEventListener('store:change', (e) => {
@@ -227,6 +251,7 @@ export function bootCalculator() {
     }
     if (next.tier && rates.tiers.some((t) => t.id === next.tier)) {
       state.tier = next.tier;
+      tierPicked = true;
       renderTierUI();
     }
     // sync visible values

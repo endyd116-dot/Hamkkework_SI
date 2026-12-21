@@ -73,7 +73,7 @@ async function save(lead) {
   } catch (e) { console.warn('[send-lead] leads 목록 갱신 실패', e?.message); }
 }
 
-const KIND = { website: '상담 폼', 'chatbot-ai': '챗봇 상담 신청', 'chatbot-callback': '챗봇 통화 요청' };
+const KIND = { website: '상담 폼', 'chatbot-ai': '챗봇 상담 신청', 'chatbot-callback': '챗봇 통화 요청', 'cost-page': '비용 페이지 견적 요청' };
 function quoteLine(q) {
   if (!q) return '-';
   const ai = Object.entries(q.ai || {}).filter(([, v]) => v).map(([k]) => k).join(', ');

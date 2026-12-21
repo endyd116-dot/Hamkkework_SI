@@ -1,0 +1,90 @@
+/* ============================================================
+   분야별 구축 비용 — 답(금액)을 먼저, 근거는 아래로.
+   글자는 움직이지 않는다. 색과 글꼴은 landing.css 의 변수를 그대로 쓴다.
+   ============================================================ */
+.page .cost-main { width: min(100% - var(--gut) * 2, var(--wide)); margin-inline: auto; padding: clamp(100px, 14svh, 150px) 0 clamp(60px, 10svh, 120px); }
+
+/* 첫 화면 */
+.cost-hero { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); gap: clamp(28px, 4vw, 76px); align-items: center; padding-bottom: clamp(56px, 8vw, 130px); }
+.cost-hero figure { margin: 0 calc(var(--edge) * -1) 0 0; aspect-ratio: 4 / 3; max-height: 72svh; width: calc(100% + var(--edge)); border-radius: clamp(20px, 2.4vw, 40px) 0 0 clamp(20px, 2.4vw, 40px); overflow: hidden; }
+.cost-hero img { width: 100%; height: 100%; object-fit: cover; }
+.crumb { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: 15px; color: var(--fg-3); } .crumb a { color: var(--accent); font-weight: 600; } .crumb span::before { content: "/"; margin-right: 10px; color: var(--line); }
+.cost-hero h1 { margin-top: 18px; font-size: clamp(30px, 3.7vw, 62px); line-height: 1.2; letter-spacing: -.055em; font-weight: 660; text-wrap: balance; }
+.from { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; margin-top: clamp(24px, 2.8vw, 46px); font-size: clamp(18px, 1.7vw, 28px); font-weight: 600; letter-spacing: -.04em; }
+.from .num { font-size: clamp(58px, 7.9vw, 138px); line-height: .95; color: var(--blue); } html[data-theme="dark"] .from .num { color: var(--aqua); }
+.cost-hero .lead { margin-top: clamp(18px, 1.8vw, 28px); }
+.acts { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 26px; margin-top: clamp(24px, 2.4vw, 38px); }
+
+/* 구역: 왼쪽 제목, 오른쪽 내용 */
+.cs { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 9fr); gap: 26px clamp(28px, 5vw, 96px); padding-block: clamp(48px, 6.4vw, 108px); border-top: 1px solid var(--line); scroll-margin-top: 70px; }
+.cs > h2, .ask h2 { font-size: clamp(25px, 2.45vw, 41px); line-height: 1.3; letter-spacing: -.052em; font-weight: 650; text-wrap: balance; }
+.cs > h2 { position: sticky; top: 112px; align-self: start; }
+.cs-b { display: grid; gap: clamp(18px, 1.7vw, 28px); min-width: 0; }
+.cs-b > p { max-width: 44em; font-size: clamp(16px, 1.16vw, 19px); line-height: 1.8; color: var(--fg-2); } .cs-b > p b { color: var(--fg); font-weight: 650; }
+.cs-b p a, .cs-b figcaption a { color: var(--accent); text-decoration: underline; text-underline-offset: 4px; }
+.cs-b > .big { font-size: clamp(19px, 1.62vw, 27px); line-height: 1.6; letter-spacing: -.04em; font-weight: 560; color: var(--fg); }
+.cs-b > .fine { font-size: 14.5px; line-height: 1.75; color: var(--fg-3); }
+.cs-b h3 { font-size: clamp(18px, 1.4vw, 23px); letter-spacing: -.04em; font-weight: 640; } .mt { margin-top: 14px; }
+.cs-b > .tlink { justify-self: start; }
+
+.ticks { display: grid; gap: 9px; padding: 0; margin: 0; list-style: none; }
+.ticks li { position: relative; padding-left: 26px; font-size: 16px; line-height: 1.6; color: var(--fg-2); }
+.ticks li::before { content: ""; position: absolute; left: 3px; top: .52em; width: 11px; height: 6px; border-left: 2px solid var(--teal); border-bottom: 2px solid var(--teal); transform: rotate(-45deg); }
+
+/* 금액 세 칸 */
+.plans { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-block: 1px solid var(--line); }
+.plan { display: grid; align-content: start; gap: 12px; padding: clamp(22px, 2vw, 34px) clamp(16px, 1.7vw, 30px); } .plan + .plan { border-left: 1px solid var(--line); }
+.plan:first-child { padding-left: 0; } .plan:last-child { padding-right: 0; }
+.plan.pick { background: var(--panel); } .plan h3 small { margin-left: 6px; padding: 3px 11px; border-radius: 99px; background: var(--fg); color: var(--on-fg); font-size: 12.5px; font-weight: 620; letter-spacing: -.02em; vertical-align: 3px; }
+.plan .for { min-height: 3.2em; font-size: 15px; line-height: 1.6; color: var(--fg-3); }
+.price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; font-size: 17px; font-weight: 600; letter-spacing: -.03em; white-space: nowrap; } .price .num { font-size: clamp(34px, 3.35vw, 58px); line-height: 1.1; }
+.plan .sub { font-size: 15.5px; color: var(--fg-2); } .plan .ticks { margin-top: 10px; padding-top: 18px; border-top: 1px solid var(--line-2); }
+.plan .mix { font-size: 13.5px; line-height: 1.65; color: var(--fg-3); } .plan .tlink { justify-self: start; font-size: 15px; }
+
+/* 설명 목록 */
+.bill { display: grid; margin: 0; } .bill > div { display: grid; grid-template-columns: minmax(0, 11em) minmax(0, 1fr); gap: 6px 26px; padding: 20px 0; border-top: 1px solid var(--line); } .bill > div:last-child { border-bottom: 1px solid var(--line); }
+.bill dt { font-weight: 640; letter-spacing: -.035em; font-size: 17px; } .bill dd { margin: 0; font-size: 16px; line-height: 1.75; color: var(--fg-2); }
+.versus { display: grid; grid-template-columns: 1fr 1fr; gap: 28px clamp(24px, 3vw, 54px); } .versus > div { display: grid; align-content: start; gap: 16px; padding-top: 20px; border-top: 2px solid var(--fg); } .versus > div:first-child { border-top-color: var(--line); }
+
+/* 표 */
+.tb { width: 100%; border-collapse: collapse; font-size: 16px; line-height: 1.6; letter-spacing: -.025em; } .tb th, .tb td { padding: 15px 16px 15px 0; border-top: 1px solid var(--line); text-align: left; vertical-align: top; } .tb tr:last-child > * { border-bottom: 1px solid var(--line); }
+.tb thead th { padding-block: 10px; border-top: 0; font-size: 14.5px; font-weight: 560; color: var(--fg-3); } .tb tbody th { font-weight: 640; white-space: nowrap; } .tb td { color: var(--fg-2); font-variant-numeric: tabular-nums; } .tb td b { color: var(--fg); font-weight: 660; }
+.tb-flow td:last-child { color: var(--fg); font-weight: 560; }
+
+/* 실제 화면과 숫자 */
+.shots { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; align-items: start; } .shots.one { grid-template-columns: 1fr; }
+.shots figure { margin: 0; } .shots img { width: 100%; height: auto; border-radius: 14px; box-shadow: 0 0 0 1px var(--line), 0 30px 60px -40px rgba(10, 43, 92, .5); } .shots figcaption { margin-top: 12px; font-size: 14.5px; color: var(--fg-3); }
+.facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; margin: 6px 0 0; } .facts.two { grid-template-columns: repeat(2, minmax(0, max-content)); gap: 18px 64px; }
+.facts > div { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 6px; } .facts dd { margin: 0; font-size: clamp(28px, 2.9vw, 50px); line-height: 1.1; white-space: nowrap; } .facts dt { font-size: 14.5px; color: var(--fg-3); }
+
+/* 진행 단계 */
+.csteps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 22px clamp(16px, 1.8vw, 32px); padding: 0; margin: 0; list-style: none; }
+.csteps li { display: grid; align-content: start; gap: 8px; padding-top: 18px; border-top: 2px solid var(--teal); } .csteps b { font-size: 15px; font-weight: 620; color: var(--accent); } .csteps p { font-size: 15.5px; line-height: 1.7; color: var(--fg-2); }
+
+#faq .cs-b { gap: 0; } .cs .faq-item h3 { font-size: clamp(17px, 1.35vw, 22px); }
+
+/* 견적 요청 */
+.ask { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 34px clamp(28px, 5vw, 96px); align-items: start; padding-block: clamp(54px, 7vw, 120px); border-top: 1px solid var(--line); scroll-margin-top: 60px; }
+.ask h2 { font-size: clamp(28px, 3.1vw, 52px); } .ask .lead { margin-top: 20px; } .ask dl:not(.agree dl) { margin: 28px 0 0; }
+.ask > div:first-child dl > div { display: grid; grid-template-columns: 4.6em 1fr; padding: 15px 0; border-top: 1px solid var(--line); } .ask > div:first-child dt { color: var(--fg-3); } .ask > div:first-child dd { margin: 0; font-weight: 600; font-size: 17px; }
+.form-note.bad { color: #C2273B; font-weight: 600; } html[data-theme="dark"] .form-note.bad { color: #FF9AA6; }
+.ask .done { display: grid; gap: 12px; padding: clamp(34px, 4vw, 64px); } .ask .done h3 { font-size: clamp(22px, 2vw, 32px); letter-spacing: -.045em; font-weight: 650; }
+
+/* 다른 분야 */
+.more { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px clamp(16px, 1.8vw, 32px); padding-top: clamp(44px, 5vw, 84px); border-top: 1px solid var(--line); }
+.more h2 { grid-column: 1 / -1; font-size: clamp(20px, 1.7vw, 28px); letter-spacing: -.045em; font-weight: 640; }
+.more a { display: grid; align-content: start; gap: 4px; } .more img { width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; border-radius: var(--r); margin-bottom: 12px; } .more b { font-size: 19px; letter-spacing: -.04em; font-weight: 640; } .more span { color: var(--fg-3); font-size: 15.5px; } .more a:hover b { color: var(--accent); }
+.more .calc { align-content: end; padding: clamp(20px, 1.8vw, 30px); border-radius: var(--r); color: #fff; background: linear-gradient(140deg, #0C2E5E, #1A7AB4 72%, #35BFCF); } .more .calc span { color: rgba(255, 255, 255, .86); } .more .calc:hover b { color: #fff; }
+
+@media (max-width: 1080px) { .csteps { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 860px) {
+  .cost-hero, .cs, .ask { grid-template-columns: minmax(0, 1fr); } .cs > h2 { position: static; }
+  .cost-hero figure { order: -1; margin: 0 calc(var(--gut) * -1); width: auto; max-height: 46svh; aspect-ratio: 16 / 10; border-radius: 0; } .page .cost-main { padding-top: 66px; }
+  .plans { grid-template-columns: minmax(0, 1fr); } .plan, .plan:first-child, .plan:last-child { padding: 26px 0; } .plan.pick { padding-inline: 18px; margin-inline: -18px; } .plan + .plan { border-left: 0; border-top: 1px solid var(--line); } .plan .for { min-height: 0; } .price .num { font-size: 44px; }
+  .versus, .shots { grid-template-columns: minmax(0, 1fr); } .facts { grid-template-columns: 1fr 1fr; } .more { grid-template-columns: 1fr 1fr; } .more .calc { grid-column: 1 / -1; min-height: 120px; }
+}
+@media (max-width: 620px) {
+  .bill > div { grid-template-columns: minmax(0, 1fr); } .csteps { grid-template-columns: minmax(0, 1fr); }
+  .tb-flow thead { display: none; } .tb-flow tr { display: grid; gap: 6px; padding: 18px 0; border-top: 1px solid var(--line); } .tb-flow tr > *, .tb-flow tr:last-child > * { display: grid; grid-template-columns: 5.4em minmax(0, 1fr); gap: 10px; padding: 0; border: 0; } .tb-flow tbody th { display: block; font-size: 17px; margin-bottom: 4px; } .tb-flow td::before { content: attr(data-l); color: var(--fg-3); font-weight: 500; }
+  .tb:not(.tb-flow) { font-size: 14.5px; } .tb:not(.tb-flow) th, .tb:not(.tb-flow) td { padding-right: 8px; }
+}

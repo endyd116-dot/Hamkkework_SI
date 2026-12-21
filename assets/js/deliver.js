@@ -7,7 +7,7 @@
  * 둘 중 하나라도 받았으면 true. 둘 다 실패했을 때는 절대 "접수됐다"고 말하지 말 것.
  */
 
-const KIND = { website: '상담 폼', 'chatbot-ai': '챗봇 상담 신청', 'chatbot-callback': '챗봇 통화 요청' };
+const KIND = { website: '상담 폼', 'chatbot-ai': '챗봇 상담 신청', 'chatbot-callback': '챗봇 통화 요청', 'cost-page': '비용 페이지 견적 요청' };
 
 function quoteLine(q) {
   if (!q) return '-';

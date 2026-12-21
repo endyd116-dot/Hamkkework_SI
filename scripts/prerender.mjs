@@ -11,6 +11,7 @@
  *   index.html           로고 심볼, 레퍼런스 카드, FAQ, 구조화 데이터(JSON-LD)
  *   blog.html            글 목록
  *   blog/<slug>.html     글 본문 (구조화 데이터 포함)
+ *   cost/<slug>.html     분야별 구축 비용 (내용은 scripts/cost-pages.mjs)
  *   llms.txt             AI용 요약
  *   llms-full.txt        AI용 전체 정보
  *   sitemap.xml
@@ -20,6 +21,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { caseCard, faqItem, privacyConsent, esc } from '../assets/js/templates.js';
+import { costPages, costMain, plain } from './cost-pages.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
@@ -42,6 +44,7 @@ const cases = seed.cases.filter((c) => c.published !== false);
 const faqs = seed.faqs;
 const posts = seed.blog_posts.filter((p) => p.published !== false).sort((a, b) => b.published_at.localeCompare(a.published_at));
 const rate = seed.pricing_rates;
+const costs = costPages(rate);
 const today = new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 10);
 
 /* ============================================================
@@ -74,7 +77,7 @@ const FACTS = {
     ['운영·유지보수', '6개월 무상 하자보증 이후 구축한 팀이 그대로 유지보수를 맡습니다. 통상 개발비의 연 10~15%입니다.'],
   ],
   steps: seed.process_steps,
-  updated: '2026-12-21',
+  updated: '2026-12-22',
 };
 
 const won = (man) => `${man.toLocaleString('ko-KR')}만 원`;
@@ -218,6 +221,36 @@ ${md(p.content)}
 }
 
 /* ============================================================
+   분야별 구축 비용 — blog.html 의 머리·메뉴·바닥글을 그대로 쓴다
+   ============================================================ */
+for (const p of costs) {
+  const url = `${SITE}/cost/${p.slug}`, title = `${p.title}, ${p.titleTail} | 함께워크 AX`, og = abs(`assets/images/og-cost-${p.slug}.jpg`);
+  let t = read('blog.html')
+    .replace(/<title>[\s\S]*?<\/title>/, `<title>${esc(title)}</title>`)
+    .replace(/(<meta name="description" content=")[^"]*/, `$1${esc(p.desc)}`)
+    .replace(/(<meta property="og:title" content=")[^"]*/, `$1${esc(title)}`)
+    .replace(/(<meta property="og:description" content=")[^"]*/, `$1${esc(p.desc)}`)
+    .replace(/(<meta property="og:type" content=")[^"]*/, '$1article')
+    .replace(/(<meta property="og:url" content=")[^"]*/, `$1${url}`)
+    .replace(/(<meta property="og:image" content=")[^"]*/, `$1${og}`)
+    .replace(/(<link rel="canonical" href=")[^"]*/, `$1${url}`)
+    .replace(/<link rel="stylesheet" href="\/assets\/css\/blog\.css[^>]*>/, '$&\n<link rel="stylesheet" href="/assets/css/cost.css?v=1">')
+    .replace('<a href="/blog" aria-current="true">', '<a href="/blog">').replace('<a href="/#pricing">견적</a>', '<a href="/#pricing" aria-current="true">견적</a>')
+    .replace('href="/#contact">30분 무료 상담', 'href="#ask">무료로 견적 받기')
+    .replace('<main class="blog-main">', '<main class="cost-main">')
+    .replace(/<!-- app -->[\s\S]*?<!-- \/app -->/, () => `<!-- app -->\n${costMain(p, costs)}\n<!-- /app -->`)
+    .replace(/<!-- script -->[\s\S]*?<!-- \/script -->/, '<script type="module" src="/assets/js/cost.js"></script>');
+  t = inject(t, 'jsonld', ld([
+    { '@type': 'WebPage', '@id': `${url}#page`, url, name: title, description: p.desc, inLanguage: 'ko-KR', dateModified: p.updated, isPartOf: { '@id': `${SITE}/#website` }, about: { '@id': `${url}#service` }, primaryImageOfPage: { '@type': 'ImageObject', url: og, width: 1200, height: 630 } },
+    { '@type': 'Service', '@id': `${url}#service`, name: p.title.replace(/ (구축|개발) 비용$/, ' $1'), description: p.desc, provider: { '@id': `${SITE}/#org` }, areaServed: 'KR', offers: p.offers.map(([name, man]) => ({ '@type': 'Offer', name, priceCurrency: 'KRW', price: man * 10000, url })) },
+    { '@type': 'FAQPage', '@id': `${url}#faq`, mainEntity: p.faqs.map((x) => ({ '@type': 'Question', name: x.q, acceptedAnswer: { '@type': 'Answer', text: x.a } })) },
+    { '@type': 'BreadcrumbList', itemListElement: [['함께워크 AX', `${SITE}/`], [p.title, url]].map(([name, item], i) => ({ '@type': 'ListItem', position: i + 1, name, item })) },
+    org,
+  ]));
+  write(`cost/${p.slug}.html`, t);
+}
+
+/* ============================================================
    AI용 텍스트
    ============================================================ */
 const line = (c) => `- **${c.client} — ${c.title.replace(/\.$/, '')}** (${[c.amount, c.year && `${c.year}년`].filter(Boolean).join(', ')}): ${c.description} 기술: ${(c.tags || []).join(', ')}.${c.link ? ` ${c.link}` : ''}`;
@@ -237,6 +270,10 @@ ${FACTS.points.map((p) => `- ${p}`).join('\n')}
 - [자주 묻는 질문](${SITE}/#faq): 가격, 추가금, 소스코드 소유권, 유지보수, AI 도입 범위
 - [상담 신청](${SITE}/#contact): 30분 무료, 24시간 안에 회신
 - [전체 정보(텍스트)](${SITE}/llms-full.txt): 한 파일로 정리한 상세 정보
+
+## 분야별 구축 비용
+
+${costs.map((p) => `- [${p.title}](${SITE}/cost/${p.slug}): ${p.facts}`).join('\n')}
 
 ## 글
 
@@ -286,6 +323,8 @@ ${PRICES.map(([n, u, p]) => `| ${n} | ${u} | ${won(p)} |`).join('\n')}
 - 여기에 QA·PM ${rate.overhead_ratio * 100}%를 더하고, 실제 견적은 요구사항 확인 후 ±${rate.range_ratio * 100}% 안에서 조정합니다.
 - 토큰, 벡터DB, GPU 같은 AI 운영비는 월 단위로 따로 정산합니다.
 
+${costs.map((p) => `## ${p.title}\n\n${SITE}/cost/${p.slug}\n\n${plain(p.body.join('\n'))}\n\n${p.faqs.map((x) => `**${x.q}** ${x.a}`).join('\n\n')}`).join('\n\n')}
+
 ## 진행 절차
 
 ${FACTS.steps.map((s, i) => `${i + 1}. **${s.title}** (${s.duration}): ${s.desc}`).join('\n')}
@@ -302,11 +341,11 @@ ${posts.map((p) => `- [${p.title}](${SITE}/blog/${p.slug}) (${p.author}, ${p.pub
 /* ============================================================
    사이트맵
    ============================================================ */
-const urls = [[`${SITE}/`, FACTS.updated, '1.0'], [`${SITE}/blog`, posts[0]?.published_at || FACTS.updated, '0.7'], ...posts.map((p) => [`${SITE}/blog/${p.slug}`, p.updatedAt?.slice(0, 10) || p.published_at, '0.6'])];
+const urls = [[`${SITE}/`, FACTS.updated, '1.0'], ...costs.map((p) => [`${SITE}/cost/${p.slug}`, p.updated, '0.9']), [`${SITE}/blog`, posts[0]?.published_at || FACTS.updated, '0.7'], ...posts.map((p) => [`${SITE}/blog/${p.slug}`, p.updatedAt?.slice(0, 10) || p.published_at, '0.6'])];
 write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls.map(([loc, mod, pr]) => `  <url>\n    <loc>${loc}</loc>\n    <lastmod>${mod}</lastmod>\n    <priority>${pr}</priority>\n  </url>`).join('\n')}
 </urlset>
 `);
 
-console.log(`\n레퍼런스 ${cases.length}건 · FAQ ${faqs.length}개 · 글 ${posts.length}편 (${today})`);
+console.log(`\n레퍼런스 ${cases.length}건 · FAQ ${faqs.length}개 · 비용 페이지 ${costs.length}개 · 글 ${posts.length}편 (${today})`);
