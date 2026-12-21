@@ -43,6 +43,7 @@ HamkkeWorkSi/
 ├── portal.html             # 클라이언트 포털
 ├── blog.html               # 블로그
 ├── cost/                   # 분야별 구축 비용 (npo·qms·rental) — 직접 고치지 말 것. 내용은 scripts/cost-pages.mjs
+├── privacy.html            # 개인정보 처리방침 — 직접 고치지 말 것. 내용은 scripts/privacy-page.mjs
 ├── forms.html              # 상담 접수용 숨은 폼 (Netlify Forms가 배포 때 읽는다 — 지우면 메일 알림이 끊긴다)
 ├── d5f095cd….txt           # 검색엔진 알림(IndexNow) 소유 확인 파일 — 지우지 말 것
 ├── netlify.toml            # 라우팅 + Functions 설정
@@ -63,6 +64,7 @@ HamkkeWorkSi/
 │       ├── store.js        # 통합 localStorage 추상화 (모든 페이지 공유)
 │       ├── main.js         # 메인페이지 오케스트레이션
 │       ├── deliver.js      # ⭐ 상담 신청 전달 (폼·챗봇 공용): 서버 보관 + 메일 알림
+│       ├── visit.js        # 방문 측정: 페이지 주소와 유입 경로만 AM으로 보낸다
 │       ├── animations.js   # 움직임 엔진 (스크롤·장면·배경 전환을 한 루프로)
 │       ├── ocean.js        # WebGL 배경: 물빛·옅은 물결·크리스탈 고래
 │       ├── whale-geometry.js # 로고에서 딴 고래 조각 좌표
@@ -286,7 +288,7 @@ npx serve .
 
 1. **GitHub 자동배포 연결** (1분, UI 클릭만) — 매번 `netlify deploy` 안 해도 됨
 2. **로고 리사이즈** (이미지 도구 사용, 5분) — 페이지 로딩 속도 ↑
-3. **방문 측정 붙이기** — 지금은 방문 수를 전혀 모른다. AM에 방문 측정 코드(`track.js`, 사업장 키 `siax`)가 이미 있고, AM 허용 목록에 `https://siax.tbfa.co.kr`을 넣으면 한 줄로 붙는다. 또는 GA4·네이버 애널리틱스 ID
+3. **방문 측정 확인** — `assets/js/visit.js`는 붙어 있다. AM의 `tenants.settings.allowedOrigins`(siax)에 `https://siax.tbfa.co.kr`이 들어가야 쌓이기 시작한다(12-22 AM 메인 세션에 요청, PM 답 대기). 그 전에는 403이 나는 것이 정상
 4. **어드민 인증 교체** (Netlify Identity, 1시간) — 데모 비밀번호 제거
 5. **Top 12 분석 대시보드** — 한 달 후 데이터 축적되면 의미 있음
 6. **케이스 추가** (어드민 → 케이스 관리에서 직접) — 신규 프로젝트 완료 시
@@ -313,6 +315,17 @@ npx serve .
 **총 커밋**: 12개 (+ 미커밋 변경: 로고 + Top 9/10/12)
 **현재 코드 라인 수**: ~11,000줄 (HTML+CSS+JS)
 **현재 시스템 프롬프트 토큰**: 비운영자 ~1,650 / 운영자 ~2,100
+
+## 🆕 2026-12-22 변경 사항 (2) — 비용 페이지, 처리방침, 결제 조건, 방문 측정
+
+PM 승인으로 반영했다.
+
+- **결제 조건 30·40·30 → 30·30·40** (계약 · 디자인 확정 · 검수 합격). 사업소개서(tbfa.co.kr/1)와 맞췄다. `admin-views.js`의 `payTerms()`가 **2026-12-22 전에 만든 견적서는 옛 조건 그대로** 출력한다. 이 갈림을 없애지 말 것
+- **보이는 메일 endy116 → endy0718@naver.com**
+- `store.js` `VERSION 3 → 4`: 방문자·운영자 브라우저에 저장된 값 중 **기본값 그대로인 것만** 새 값으로 바꾼다(`updateTerms()`). PM이 고친 값은 그대로 둔다
+- **개인정보 처리방침** `/privacy`. 저장 위치나 보내는 항목이 바뀌면 `scripts/privacy-page.mjs`도 함께 고칠 것
+- **방문 측정** `visit.js`: AM의 `track.js`는 다른 주소의 사이트에서 브라우저가 막아(CORS) 쓰지 않는다. `metadata.site='siax'`는 AM이 홈페이지 방문을 구분하는 표시라 바꾸지 말 것
+- 🐞 **«1분 AI 진단» 단추 2개가 끊겨 있었다.** AM에 `si-ax-diagnosis` 진단이 없어 «페이지를 찾을 수 없습니다»가 떴다(AM 방문 기록상 2026-07-13이 마지막). 지금 열리는 «1분 AI 에이전트 유형 테스트»(`/l/magnet.html?slug=m-359`)로 바꿨다. **AM 주소를 옮길 때는 눌러서 확인할 것** (`/l/?slug=m-359`도 열리지 않는다)
 
 ## 🚨 2026-12-22 변경 사항 — 상담 신청이 아무에게도 전달되지 않던 문제 수리
 

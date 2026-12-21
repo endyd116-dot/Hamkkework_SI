@@ -237,7 +237,7 @@ function extractActions(text) {
    전달 — 고객이 남긴 신청·통화 요청은 모두 여기를 지나 deliver.js 로 간다.
    실제로 전달됐을 때만 true. 브라우저에만 저장하고 "전달했다"고 말하면 안 된다.
    ============================================================ */
-const DELIVERY_FAILED = { ok: false, message: '지금 접수가 되지 않았어요. 전화 010-2807-5242 또는 메일 endy116@naver.com으로 남겨 주시면 바로 연락드리겠습니다.' };
+const DELIVERY_FAILED = { ok: false, message: '지금 접수가 되지 않았어요. 전화 010-2807-5242 또는 메일 endy0718@naver.com으로 남겨 주시면 바로 연락드리겠습니다.' };
 const delivered = new Set(); // 이 대화에서 이미 전달한 연락처
 const contactKey = (c) => (/@/.test(c) ? c.toLowerCase() : c.replace(/\D/g, ''));
 async function deliverLead(lead) {

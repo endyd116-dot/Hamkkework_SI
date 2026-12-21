@@ -615,11 +615,11 @@ function buildSystemPrompt(context, extra, mode = {}) {
 
   const company = `
 ## 함께워크 AX 핵심
-- 브랜드 ${(settings.brand || '함께워크 AX').replace(/함께워크[_ ]SI/g, '함께워크 AX')} (2026년에 함께워크_SI에서 이름 변경) | ${settings.email || 'endy116@naver.com'} | ${settings.phone || '010-2807-5242'} | 채널: 크몽·위시켓·메일
+- 브랜드 ${(settings.brand || '함께워크 AX').replace(/함께워크[_ ]SI/g, '함께워크 AX')} (2026년에 함께워크_SI에서 이름 변경) | ${settings.email || 'endy0718@naver.com'} | ${settings.phone || '010-2807-5242'} | 채널: 크몽·위시켓·메일
 - PM ${settings.pm || '박두용'} (前 액트베이스 전략기획부 부장, 14년) + 풀스택 ${settings.dev || '장석주'} (보안·플랫폼·금융권)
 - 누적 38억+ (아워홈 TQMS 10억 · 신세계 LCMS 8억 · 의사협회 5억 등 경쟁입찰 1위 다수)
 - 정체성: 외주 0% + 자체 풀스택 + AI Core 내장 → 시장가 50~60% / AI 비중 큰 건 70%
-- 약속: 라인별 견적 / 6개월 무상 하자보증 / 소스 100% 양도 / 100% 완주 / 결제 30·40·30
+- 약속: 라인별 견적 / 6개월 무상 하자보증 / 소스 100% 양도 / 100% 완주 / 결제 30·30·40(계약·디자인 확정·검수 합격)
 `;
 
   const tiers = Array.isArray(pricing.tiers) && pricing.tiers.length ? pricing.tiers : [
@@ -848,7 +848,7 @@ Netlify Blobs DB의 실제 데이터 조회/변경. AI가 functionCall로 호출
 
 ## 📧 이메일 발송 (send_email) 사용 가이드
 - 이메일 본문은 운영자가 별도 검수 없이 그대로 발송될 수 있으므로 **공손한 한국어 + 회사 시그니처** 포함:
-  \`안녕하세요 {leadName}님,\\n\\n{본문}\\n\\n감사합니다.\\n박두용 PM | 함께워크 AX\\n010-2807-5242 | endy116@naver.com\`
+  \`안녕하세요 {leadName}님,\\n\\n{본문}\\n\\n감사합니다.\\n박두용 PM | 함께워크 AX\\n010-2807-5242 | endy0718@naver.com\`
 - 콜백 확인 메일: purpose='callback_confirm', subject='박두용 PM 회신 안내'
 - 견적 발송: purpose='quote_send', subject 예 '함께워크 AX 견적 안내 - {프로젝트명}'
 - 팔로업: purpose='followup'

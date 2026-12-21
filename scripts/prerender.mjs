@@ -12,6 +12,7 @@
  *   blog.html            글 목록
  *   blog/<slug>.html     글 본문 (구조화 데이터 포함)
  *   cost/<slug>.html     분야별 구축 비용 (내용은 scripts/cost-pages.mjs)
+ *   privacy.html         개인정보 처리방침 (내용은 scripts/privacy-page.mjs)
  *   llms.txt             AI용 요약
  *   llms-full.txt        AI용 전체 정보
  *   sitemap.xml
@@ -22,6 +23,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { caseCard, faqItem, privacyConsent, esc } from '../assets/js/templates.js';
 import { costPages, costMain, plain } from './cost-pages.mjs';
+import { PRIVACY, privacyMain } from './privacy-page.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
@@ -56,7 +58,7 @@ const FACTS = {
   aka: ['함께워크_SI', '함께워크 SI', 'Hamkkework AX'],
   one: '함께워크 AX는 대기업 SI를 수행한 기획자와 보안·플랫폼 풀스택 개발자가 직접 만드는 SI·AI 구축 팀입니다. 플랫폼 구축, AI 에이전트 도입, AX(AI Transformation) 전환, 운영·유지보수를 외주 없이 맡습니다.',
   slogan: '대기업 SI 결과물, 1/2 가격에. 그리고 AI까지.',
-  email: 'endy116@naver.com', tel: '010-2807-5242', telIntl: '+82-10-2807-5242',
+  email: 'endy0718@naver.com', tel: '010-2807-5242', telIntl: '+82-10-2807-5242',
   points: [
     '외주 0%. 계약한 기획자와 개발자가 직접 만듭니다.',
     '구성원 누적 수주 38억 원 이상. 아워홈 TQMS 10억, 신세계 LCMS 8억, 아워홈 밀케어 5억, 대한의사협회 5억은 모두 경쟁입찰 1위로 수주했습니다.',
@@ -248,6 +250,26 @@ for (const p of costs) {
     org,
   ]));
   write(`cost/${p.slug}.html`, t);
+}
+
+/* ============================================================
+   개인정보 처리방침
+   ============================================================ */
+{
+  const url = `${SITE}/privacy`, title = '개인정보 처리방침 | 함께워크 AX', desc = '함께워크 AX 홈페이지가 받는 정보, 쓰는 곳, 보관 기간, 맡긴 곳, 이용자의 권리와 보호책임자를 안내합니다.';
+  let t = read('blog.html')
+    .replace(/<title>[\s\S]*?<\/title>/, `<title>${title}</title>`)
+    .replace(/(<meta (?:name="description"|property="og:description") content=")[^"]*/g, `$1${desc}`)
+    .replace(/(<meta property="og:title" content=")[^"]*/, `$1${title}`)
+    .replace(/(<meta property="og:url" content=")[^"]*/, `$1${url}`)
+    .replace(/(<link rel="canonical" href=")[^"]*/, `$1${url}`)
+    .replace(/<link rel="stylesheet" href="\/assets\/css\/blog\.css[^>]*>/, '$&\n<link rel="stylesheet" href="/assets/css/cost.css?v=1">')
+    .replace('<a href="/blog" aria-current="true">', '<a href="/blog">')
+    .replace('<main class="blog-main">', '<main class="cost-main">')
+    .replace(/<!-- app -->[\s\S]*?<!-- \/app -->/, () => `<!-- app -->\n${privacyMain(FACTS)}\n<!-- /app -->`)
+    .replace(/<!-- script -->[\s\S]*?<!-- \/script -->/, '');
+  t = inject(t, 'jsonld', ld([{ '@type': 'WebPage', '@id': `${url}#page`, url, name: title, description: desc, inLanguage: 'ko-KR', datePublished: PRIVACY.effective, dateModified: PRIVACY.updated, isPartOf: { '@id': `${SITE}/#website` }, publisher: { '@id': `${SITE}/#org` } }, org]));
+  write('privacy.html', t);
 }
 
 /* ============================================================

@@ -18,7 +18,7 @@ export const VIEWS = {
   leads: { title: '리드 관리', sub: '문의 → 상담 → 견적 → 계약' },
   quotes: { title: '견적 / 제안서', sub: '라인별 분리 견적, PDF 발행' },
   projects: { title: '프로젝트 진행', sub: '마일스톤 · 주간보고 · 검수' },
-  invoices: { title: '결제 / 인보이스', sub: '선금 30 · 중도 40 · 잔금 30' },
+  invoices: { title: '결제 / 인보이스', sub: '계약 30 · 디자인 확정 30 · 검수 합격 40' },
   cases: { title: '케이스 관리', sub: '레퍼런스 CMS — 메인페이지 자동 반영' },
   blog: { title: '블로그 / 콘텐츠', sub: '인사이트 글 — SEO 메타 포함' },
   faqs: { title: 'FAQ 편집', sub: '메인페이지 FAQ 자동 동기화' },
@@ -867,6 +867,10 @@ function openQuoteDrawer(id) {
  * jsPDF's built-in fonts don't support CJK, so we render an HTML template
  * using Pretendard and capture it with html2canvas, then paginate into A4.
  */
+/** 2026-12-22부터 계약 30 · 디자인 확정 30 · 검수 합격 40. 그 전에 만든 견적서는 당시 조건 그대로 출력한다 */
+const payTerms = (q) => (String(q.createdAt || q.publishedAt || '') >= '2026-12-22'
+  ? '<b>계약 30%</b> · 디자인 확정 30% · <b>검수 합격 40%</b>'
+  : '<b>선금 30%</b> · 중도금 40% · <b>잔금 30%</b> (검수 합격일 정산)');
 async function generateQuotePdf(id) {
   const q = store.quotes.byId(id);
   const s = store.settings.get();
@@ -989,7 +993,7 @@ async function generateQuotePdf(id) {
         <table style="width:100%;font-size:12px;color:#1C2B33;line-height:1.7">
           <tr>
             <td style="width:110px;color:#6B7280;padding:3px 0">결제 일정</td>
-            <td style="padding:3px 0"><b>선금 30%</b> · 중도금 40% · <b>잔금 30%</b> (검수 합격일 정산)</td>
+            <td style="padding:3px 0">${payTerms(q)}</td>
           </tr>
           <tr>
             <td style="color:#6B7280;padding:3px 0">하자보증</td>
@@ -1017,7 +1021,7 @@ async function generateQuotePdf(id) {
           <div style="margin-top:6px;font-size:14px;font-weight:700;color:#0A1317">${escapeHtml(s.brand || '함께워크 AX')}</div>
           <div style="margin-top:10px;font-size:12px;color:#4B5563;line-height:1.7">
             담당 · ${escapeHtml(s.pm || '박단용')}<br>
-            E-MAIL · ${escapeHtml(s.email || 'endyd116@gmail.com')}<br>
+            E-MAIL · ${escapeHtml(s.email || 'endy0718@naver.com')}<br>
             TEL · ${escapeHtml(s.phone || '010-2807-5242')}
           </div>
         </div>
@@ -1127,7 +1131,7 @@ export function mountProjects() {
   $('#newProjectBtn')?.addEventListener('click', () => openProjectDrawer(null));
   $$('[data-action="open-project"]').forEach((el) => el.addEventListener('click', () => openProjectDrawer(el.dataset.id)));
 }
-/* ─── 🤖 won 전환 hook: 프로젝트·인보이스 30/40/30 자동 생성 + 포털용 client 연결 ─── */
+/* ─── 🤖 won 전환 hook: 프로젝트·인보이스 30/30/40 자동 생성 + 포털용 client 연결 ─── */
 async function maybeAutoCreateProjectFromLead(lead) {
   if (!lead) return;
   // 이미 이 리드로 만들어진 프로젝트 있으면 skip
@@ -1138,7 +1142,7 @@ async function maybeAutoCreateProjectFromLead(lead) {
   }
   const yes = window.confirm(
     `리드 [${lead.name || ''}]을(를) 완료(won)로 옮겼습니다.\n\n` +
-    `해당 리드로 프로젝트 + 인보이스 30/40/30 3건 + 포털용 client 계정까지 자동 생성할까요?\n` +
+    `해당 리드로 프로젝트 + 인보이스 30/30/40 3건 + 포털용 client 계정까지 자동 생성할까요?\n` +
     `(생성 후 [프로젝트 진행]·[결제/인보이스]·[클라이언트 포털] 메뉴에서 세부 편집 가능)`
   );
   if (!yes) return;
@@ -1186,13 +1190,13 @@ async function maybeAutoCreateProjectFromLead(lead) {
     }
   }
 
-  // 인보이스 30/40/30 — 금액은 lead.budget 파싱 시도, 실패 시 0
+  // 인보이스 30/30/40 — 금액은 lead.budget 파싱 시도, 실패 시 0
   const budgetRaw = String(lead.budget || '').replace(/[^\d]/g, '');
   const budgetTotal = Number(budgetRaw) || 0;
   const phases = [
-    { phase: '선금 30%', ratio: 0.30 },
-    { phase: '중도 40%', ratio: 0.40 },
-    { phase: '잔금 30%', ratio: 0.30 },
+    { phase: '계약 30%', ratio: 0.30 },
+    { phase: '디자인 확정 30%', ratio: 0.30 },
+    { phase: '검수 합격 40%', ratio: 0.40 },
   ];
   phases.forEach((ph) => {
     store.invoices.add({
@@ -1346,7 +1350,7 @@ export function renderInvoices() {
       <h3>결제 / 인보이스
         <button class="adm-btn sm" id="newInvoiceBtn">+ 인보이스 발행</button>
       </h3>
-      <div class="desc">표준 결제는 선금 30% · 중도금 40% · 잔금 30%. 미수금 추적과 세금계산서 발행 메모를 관리합니다.</div>
+      <div class="desc">표준 결제는 계약 30% · 디자인 확정 30% · 검수 합격 40%. 미수금 추적과 세금계산서 발행 메모를 관리합니다.</div>
       ${invoices.length === 0
         ? emptyState('💳', '발행된 인보이스가 없습니다.')
         : `<table class="adm-table">
@@ -1381,7 +1385,7 @@ export function mountInvoices() {
 }
 function openInvoiceDrawer(id) {
   const isEdit = !!id;
-  const inv = id ? store.invoices.byId(id) : { clientName: '', phase: '선금 30%', amount: 0, status: 'unpaid', dueDate: '' };
+  const inv = id ? store.invoices.byId(id) : { clientName: '', phase: '계약 30%', amount: 0, status: 'unpaid', dueDate: '' };
   // 🔄 backward-compat — 기존 dueAt 필드를 dueDate로 표시
   if (inv && !inv.dueDate && inv.dueAt) inv.dueDate = inv.dueAt;
   openDrawer({
@@ -1391,10 +1395,7 @@ function openInvoiceDrawer(id) {
       <div class="adm-row">
         <div class="adm-field"><label>단계</label>
           <select id="iv_phase">
-            <option ${inv.phase==='선금 30%'?'selected':''}>선금 30%</option>
-            <option ${inv.phase==='중도금 40%'?'selected':''}>중도금 40%</option>
-            <option ${inv.phase==='잔금 30%'?'selected':''}>잔금 30%</option>
-            <option ${inv.phase==='유지보수'?'selected':''}>유지보수</option>
+            ${[...new Set(['계약 30%', '디자인 확정 30%', '검수 합격 40%', '유지보수', inv.phase].filter(Boolean))].map((x) => `<option ${inv.phase===x?'selected':''}>${escapeHtml(x)}</option>`).join('')}
           </select>
         </div>
         <div class="adm-field"><label>금액 (만원)</label><input id="iv_amount" type="number" value="${inv.amount||0}"></div>

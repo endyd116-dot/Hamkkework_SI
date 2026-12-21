@@ -6,7 +6,7 @@
  */
 
 const NS = 'hamkkework';
-const VERSION = 3;
+const VERSION = 4;
 
 /* ============================================================
    기본 개발 수준 4단계 (가중치)
@@ -427,6 +427,25 @@ function renameBrand() {
 }
 
 /* ============================================================
+   v4 (2026-12-22 PM 결정): 대표 메일과 결제 조건 변경
+   방문자·운영자 브라우저에 이미 저장된 «기본값 그대로인 것»만 바꾼다. 직접 고친 문구와 발행한 견적서·인보이스는 그대로 둔다.
+   ============================================================ */
+function updateTerms() {
+  const OLD_TERMS = '선금 30% · 중도금 40% · 잔금 30%(검수 합격일 정산)', NEW_TERMS = '계약 30% · 디자인 확정 30% · 검수 합격 40%';
+  const st = read(KEYS.settings);
+  if (st) {
+    const next = { ...st };
+    if (next.email === 'endy116@naver.com') next.email = 'endy0718@naver.com';
+    if (next.invoice_terms === '30 / 40 / 30') next.invoice_terms = '30 / 30 / 40';
+    if (JSON.stringify(next) !== JSON.stringify(st)) write(KEYS.settings, next);
+  }
+  const faqs = read(KEYS.faqs);
+  if (faqs?.some((x) => x.a?.includes(OLD_TERMS))) write(KEYS.faqs, faqs.map((x) => (x.a ? { ...x, a: x.a.replace(OLD_TERMS, NEW_TERMS) } : x)));
+  const cfg = read(KEYS.chatConfig);
+  if (cfg?.intents?.some((x) => x.answer?.includes(OLD_TERMS))) write(KEYS.chatConfig, { ...cfg, intents: cfg.intents.map((x) => (x.answer ? { ...x, answer: x.answer.replace(OLD_TERMS, NEW_TERMS) } : x)) });
+}
+
+/* ============================================================
    Seed loader — runs once
    ============================================================ */
 export async function ensureSeed() {
@@ -475,6 +494,7 @@ export async function ensureSeed() {
       if ((meta?.v || 0) < 3 && fresh.length) write(KEYS.faqs, [...fresh.filter((x) => x.id === 'f0'), ...faqs, ...fresh.filter((x) => x.id !== 'f0')]);
     }
     renameBrand();
+    updateTerms();
     if (!read(KEYS.posts)) write(KEYS.posts, seed.blog_posts || []);
     {
       const existingPricing = read(KEYS.pricing);
@@ -506,11 +526,11 @@ export async function ensureSeed() {
     if (!read(KEYS.settings)) {
       write(KEYS.settings, {
         brand: BRAND,
-        email: 'endy116@naver.com',
+        email: 'endy0718@naver.com',
         phone: '010-2807-5242',
         pm: '박두용',
         dev: '장석주',
-        invoice_terms: '30 / 40 / 30',
+        invoice_terms: '30 / 30 / 40',
         warranty_months: 6,
       });
     }
