@@ -59,7 +59,7 @@ let sessionCostWarned = false;
 
 // 💰 비용 절감: 단순 인사/감사는 Gemini 호출 없이 즉시 응답
 const SHORT_FALLBACKS = {
-  '안녕': '안녕하세요! 함께워크 AX AI 상담입니다. 견적·레퍼런스·AI 도입 등 무엇이든 물어보세요.',
+  '안녕': '안녕하세요! 함께워크 AX AI 상담입니다. 레퍼런스·AI 도입·첫 미팅 등 무엇이든 물어보세요.',
   '안녕하세요': '안녕하세요! 무엇을 도와드릴까요?',
   '하이': '안녕하세요! 무엇이 궁금하신가요?',
   'hi': '안녕하세요! 무엇이 궁금하신가요?',
@@ -115,7 +115,7 @@ function tryShortFallback(q) {
   if (SHORT_FALLBACKS[normalized]) return SHORT_FALLBACKS[normalized];
   // 매우 짧고 단순한 입력은 친절히 다시 물음 (Gemini 안 부름)
   if (normalized.length > 0 && normalized.length <= 2) {
-    return '조금 더 구체적으로 말씀해 주시면 정확히 도와드릴게요. 예: "쇼핑몰 견적 얼마야?", "AI 에이전트가 뭐예요?"';
+    return '조금 더 구체적으로 말씀해 주시면 정확히 도와드릴게요. 예: "우리 회사에 AI를 넣을 수 있을까요?", "AI 에이전트가 뭐예요?"';
   }
   return null;
 }
@@ -271,7 +271,8 @@ function validateAction(action) {
     }
   }
   if (tool === 'navigate') {
-    const valid = ['hero', 'who', 'pain', 'promise', 'why', 'pricing', 'cases', 'process', 'team', 'faq', 'contact'];
+    if (data.target === 'pricing') data.target = 'contact'; // 견적 계산기 구역은 12/23에 뺐다 → 첫 미팅 신청으로
+    const valid = ['hero', 'who', 'pain', 'promise', 'why', 'cases', 'process', 'team', 'faq', 'contact'];
     if (!valid.includes(data.target)) return '잘못된 섹션 이름입니다';
   }
   return null;
@@ -332,7 +333,7 @@ async function executeAction(action) {
         company: data.company?.trim() || '',
         phone: data.phone?.trim() || '',
         type: data.type?.trim() || '아직 정해지지 않음',
-        budget: data.budget?.trim() || '정해지지 않음 / 견적 받고 결정',
+        budget: data.budget?.trim() || '정해지지 않음 / 미팅에서 상의',
         message: (data.message?.trim() || '') + `\n\n[챗봇 AI 자동 등록 · 세션 ${sessionId} · variant ${variant}]`,
         status: 'new',
         source: 'chatbot-ai',
@@ -431,6 +432,11 @@ async function executeAction(action) {
     // 4. prefill_quote — fill calc + scroll + read result
     // ====================================================
     case 'prefill_quote': {
+      // 2026-12-23 PM 결정: 메인에서 견적 계산기를 뺐다(금액보다 첫 미팅). 계산기가 없으면 금액 대신 첫 미팅 폼으로 안내한다
+      if (!document.getElementById('total_val')) {
+        document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        return { ok: true, message: '금액은 범위와 개발 수준에 따라 달라서, 30분 첫 미팅에서 범위를 정한 뒤 견적서로 드립니다' };
+      }
       const setVal = (id, val) => {
         const el = document.getElementById(id);
         if (el && val != null) el.textContent = String(val);

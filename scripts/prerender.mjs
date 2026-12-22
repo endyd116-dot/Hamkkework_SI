@@ -67,7 +67,7 @@ const FACTS = {
     '같은 범위의 대기업 SI 대비 평균 50~60% 가격으로 견적합니다. AI 비중이 크면 70% 수준이 될 수 있습니다.',
     '인도 후 6개월 무상 하자보증, 소스코드 100% 양도, 운영 인계 매뉴얼을 제공합니다.',
     '직접 만들어 운영하는 AI 플랫폼 SIREN(tbfa.co.kr)은 2026년 11월 기준 API 662개, 데이터 표 196개, AI 도구 132개, 정기 자동 작업 45개 규모입니다.',
-    '상담은 30분 무료이며 24시간 안에 회신합니다.',
+    '첫 미팅은 30분 무료입니다. 문의를 받으면 24시간 안에 연락해 미팅 시간을 잡고, 범위를 정한 뒤 항목별 견적서를 드립니다.',
   ],
   team: [
     { id: 'pm', name: '박두용', role: '대표 · 기획 · PM', bio: '총 경력 14년. 前 액트베이스 전략기획부 부장, 플레오 대표이사. 아워홈·신세계·대한의사협회·미래에셋 경쟁입찰 1위 수주.' },
@@ -84,14 +84,6 @@ const FACTS = {
   updated: '2026-12-23',
 };
 
-const won = (man) => `${man.toLocaleString('ko-KR')}만 원`;
-const PRICES = [
-  ['단순 페이지', '페이지', rate.pages_simple], ['복잡 페이지(대시보드·관리자·차트)', '페이지', rate.pages_complex],
-  ['기본 모듈(회원·로그인·CMS·게시판)', '모듈', rate.mod_basic], ['고급 모듈(결제·구독·정산·알림·검색)', '모듈', rate.mod_advanced],
-  ['외부 연동(PG·SSO·ERP·API)', '연동', rate.integrations],
-  ['단순 LLM 호출(분류·요약·번역)', '식', rate.ai.llm_simple], ['RAG 구축(사내 문서 검색)', '식', rate.ai.rag],
-  ['AI 에이전트(도구 호출·워크플로우)', '식', rate.ai.agent], ['자체 모델 파인튜닝·이미지 모델', '식', rate.ai.finetune],
-];
 
 /* ============================================================
    구조화 데이터
@@ -122,11 +114,9 @@ const homeGraph = [
     primaryImageOfPage: { '@type': 'ImageObject', url: abs('assets/images/og-hamkkework-ax.jpg'), width: 1200, height: 630 },
   },
   {
-    '@type': 'OfferCatalog', '@id': `${SITE}/#services`, name: '함께워크 AX 서비스와 단가', url: `${SITE}/#pricing`,
-    itemListElement: [
-      ...FACTS.services.map(([name, description]) => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name, description, provider: { '@id': `${SITE}/#org` }, areaServed: 'KR' } })),
-      ...PRICES.map(([name, unit, price]) => ({ '@type': 'Offer', name, priceCurrency: 'KRW', price: price * 10000, priceSpecification: { '@type': 'UnitPriceSpecification', price: price * 10000, priceCurrency: 'KRW', unitText: unit } })),
-    ],
+    // 2026-12-23 PM 결정: 공개 단가를 내리고 첫 미팅 위주로 → 서비스 목록만 둔다
+    '@type': 'OfferCatalog', '@id': `${SITE}/#services`, name: '함께워크 AX 서비스', url: `${SITE}/#who`,
+    itemListElement: FACTS.services.map(([name, description]) => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name, description, provider: { '@id': `${SITE}/#org` }, areaServed: 'KR' } })),
   },
   {
     '@type': 'ItemList', '@id': `${SITE}/#cases`, name: '함께워크 AX 레퍼런스', numberOfItems: cases.length,
@@ -242,8 +232,8 @@ for (const p of costs) {
     .replace(/(<meta property="og:image" content=")[^"]*/, `$1${og}`)
     .replace(/(<link rel="canonical" href=")[^"]*/, `$1${url}`)
     .replace(/<link rel="stylesheet" href="\/assets\/css\/blog\.css[^>]*>/, '$&\n<link rel="stylesheet" href="/assets/css/cost.css?v=5">')
-    .replace('<a href="/blog" aria-current="true">', '<a href="/blog">').replace('<a href="/#pricing">견적</a>', '<a href="/#pricing" aria-current="true">견적</a>')
-    .replace('href="/#contact">30분 무료 상담', 'href="#ask">무료로 견적 받기')
+    .replace('<a href="/blog" aria-current="true">', '<a href="/blog">').replace('<a href="/cost">분야별 안내</a>', '<a href="/cost" aria-current="true">분야별 안내</a>')
+    .replace('href="/#contact">30분 무료 미팅', 'href="#ask">30분 무료 미팅')
     .replace('<main class="blog-main">', '<main class="cost-main">')
     .replace(/<!-- app -->[\s\S]*?<!-- \/app -->/, () => `<!-- app -->\n${costMain(p, costs)}\n<!-- /app -->`)
     .replace(/<!-- script -->[\s\S]*?<!-- \/script -->/, '<script type="module" src="/assets/js/cost.js"></script>');
@@ -265,7 +255,7 @@ for (const p of costs) {
     .replace(/(<meta property="og:url" content=")[^"]*/, `$1${url}`)
     .replace(/(<link rel="canonical" href=")[^"]*/, `$1${url}`)
     .replace(/<link rel="stylesheet" href="\/assets\/css\/blog\.css[^>]*>/, '$&\n<link rel="stylesheet" href="/assets/css/cost.css?v=5">')
-    .replace('<a href="/blog" aria-current="true">', '<a href="/blog">').replace('<a href="/#pricing">견적</a>', '<a href="/#pricing" aria-current="true">견적</a>')
+    .replace('<a href="/blog" aria-current="true">', '<a href="/blog">').replace('<a href="/cost">분야별 안내</a>', '<a href="/cost" aria-current="true">분야별 안내</a>')
     .replace('<main class="blog-main">', '<main class="cost-main">')
     .replace(/<!-- app -->[\s\S]*?<!-- \/app -->/, () => `<!-- app -->\n${hubMain(costs)}\n<!-- /app -->`)
     .replace(/<!-- script -->[\s\S]*?<!-- \/script -->/, '');
@@ -310,11 +300,10 @@ ${FACTS.points.map((p) => `- ${p}`).join('\n')}
 
 ## 핵심 페이지
 
-- [서비스와 소개](${SITE}/): 레퍼런스, 운영 중인 AI 플랫폼, 견적 계산기, 진행 절차, 팀
+- [서비스와 소개](${SITE}/): 레퍼런스, 운영 중인 AI 플랫폼, 진행 절차, 팀
 - [레퍼런스](${SITE}/#cases): ${cases.length}건. 아워홈, 신세계, 대한의사협회, 미래에셋, 현대자동차 제네시스, 컬리, 국가과제 등
-- [견적 계산기](${SITE}/#pricing): 페이지, 모듈, 연동, AI 기능별 단가와 예상 견적
 - [자주 묻는 질문](${SITE}/#faq): 가격, 추가금, 소스코드 소유권, 유지보수, AI 도입 범위
-- [상담 신청](${SITE}/#contact): 30분 무료, 24시간 안에 회신
+- [첫 미팅 신청](${SITE}/#contact): 30분 무료. 24시간 안에 연락해 미팅 시간을 잡습니다
 - [전체 정보(텍스트)](${SITE}/llms-full.txt): 한 파일로 정리한 상세 정보
 
 ## 분야별 개발 비용
@@ -365,15 +354,11 @@ ${FACTS.team.map((p) => `- **${p.name}** (${p.role}): ${p.bio}`).join('\n')}
 
 ${cases.map(line).join('\n')}
 
-## 단가와 견적 방식
+## 비용과 견적 방식
 
-| 항목 | 단위 | 단가 |
-|---|---|---|
-${PRICES.map(([n, u, p]) => `| ${n} | ${u} | ${won(p)} |`).join('\n')}
-
-- 페이지·모듈·연동 합계에 개발 수준 가중치를 곱합니다. MVP 0.5배, 소규모 0.75배, 중규모 1배, 대규모 2배. AI 기능에는 곱하지 않습니다.
-- 여기에 QA·PM ${rate.overhead_ratio * 100}%를 더하고, 실제 견적은 요구사항 확인 후 ±${rate.range_ratio * 100}% 안에서 조정합니다.
-- 토큰, 벡터DB, GPU 같은 AI 운영비는 월 단위로 따로 정산합니다.
+- 금액은 화면 수, 기능, 외부 연동, AI 기능의 범위와 개발 수준(MVP·소규모·정식 운영·대규모)에 따라 크게 달라집니다.
+- 30분 무료 첫 미팅에서 하실 일을 듣고 범위를 정한 뒤, 화면·기능·연동·AI를 줄마다 나눈 견적서를 드립니다.
+- 추가 요건은 별도 견적으로 먼저 합의합니다. 토큰, 벡터DB, GPU 같은 AI 운영비는 월 단위로 따로 정산합니다.
 
 ${costs.map((p) => `## ${p.title}\n\n${SITE}/cost/${p.slug}\n\n${plain(p.body.join('\n'))}\n\n${p.faqs.map((x) => `**${x.q}** ${x.a}`).join('\n\n')}`).join('\n\n')}
 

@@ -48,7 +48,7 @@ export const privacyConsent = () => `<div class="agree" id="privacy">
   <details>
     <summary>내용 보기</summary>
     <dl>
-      <div><dt>모으는 정보</dt><dd>이름, 이메일, 연락처, 회사·단체명, 상담 내용, 계산한 견적</dd></div>
+      <div><dt>모으는 정보</dt><dd>이름, 이메일, 연락처, 회사·단체명, 상담 내용(편한 미팅 시간 포함)</dd></div>
       <div><dt>쓰는 곳</dt><dd>상담 회신, 견적과 제안서 작성</dd></div>
       <div><dt>보관 기간</dt><dd>접수일부터 5년. 기간이 지나면 파기합니다.</dd></div>
       <div><dt>보관 장소</dt><dd>미국에 있는 Netlify 서버. 저장과 알림 메일 발송을 맡깁니다.</dd></div>
