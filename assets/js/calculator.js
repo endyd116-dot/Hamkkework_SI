@@ -204,9 +204,11 @@ function wireControls() {
 }
 
 /** /?calc=4.4.2.2.0.medium.agent#pricing — 비용 페이지의 «이 구성으로 계산해 보기» (scripts/cost-pages.mjs calcLink) */
+const openCalc = () => document.getElementById('calcMore')?.setAttribute('open', '');
 function fromLink() {
   const q = new URLSearchParams(location.search).get('calc');
   if (!q) return;
+  openCalc();
   const [ps, pc, mb, ma, it, tier, ...ai] = q.split('.');
   ['pages_simple', 'pages_complex', 'mod_basic', 'mod_advanced', 'integrations'].forEach((k, i) => {
     state[k] = Math.min(99, Math.max(0, parseInt([ps, pc, mb, ma, it][i], 10) || 0));
@@ -240,6 +242,7 @@ export function bootCalculator() {
 
   // 🤖 Allow chatbot agent to fill the calculator via custom event
   window.addEventListener('calc:setState', (e) => {
+    openCalc();
     const next = e.detail || {};
     if (next.pages_simple != null) state.pages_simple = Number(next.pages_simple) || 0;
     if (next.pages_complex != null) state.pages_complex = Number(next.pages_complex) || 0;
