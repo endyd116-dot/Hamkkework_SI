@@ -106,6 +106,19 @@
   status = 301
   force = true
 
+# 2026-12-23 하루만 열렸던 «한 장 요약»(가격 포함) 페이지는 PM 결정으로 내림 → 홈으로
+[[redirects]]
+  from = "/summary"
+  to = "/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/summary.html"
+  to = "/"
+  status = 301
+  force = true
+
 # 옛 디자인 백업은 복원용으로만 저장소에 두고 외부에는 보이지 않게 한다
 [[redirects]]
   from = "/_legacy/*"

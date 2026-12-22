@@ -105,25 +105,3 @@
   .tb-flow thead { display: none; } .tb-flow tr { display: grid; gap: 6px; padding: 18px 0; border-top: 1px solid var(--line); } .tb-flow tr > *, .tb-flow tr:last-child > * { display: grid; grid-template-columns: 5.4em minmax(0, 1fr); gap: 10px; padding: 0; border: 0; } .tb-flow tbody th { display: block; font-size: 17px; margin-bottom: 4px; } .tb-flow td::before { content: attr(data-l); color: var(--fg-3); font-weight: 500; }
   .tb:not(.tb-flow) { font-size: 14.5px; } .tb:not(.tb-flow) th, .tb:not(.tb-flow) td { padding-right: 8px; }
 }
-
-/* ============================================================
-   한 장 요약 (/summary) — 화면에서는 카드, 인쇄하면 A4 한 장
-   ============================================================ */
-.sum { max-width: 920px; margin-inline: auto; padding: clamp(26px, 4vw, 56px); border-radius: calc(var(--r) * 1.2); background: var(--panel); box-shadow: inset 0 0 0 1px var(--panel-line), 0 40px 90px -60px rgba(10, 43, 92, .45); }
-.sum-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 18px 30px; padding-bottom: 22px; border-bottom: 2px solid var(--fg); }
-.sum-k { font-size: 14px; color: var(--fg-3); } .sum h1 { margin-top: 8px; font-size: clamp(24px, 2.9vw, 38px); line-height: 1.25; letter-spacing: -.05em; font-weight: 680; }
-.sum-tools { display: flex; flex-wrap: wrap; gap: 8px; }
-.sum section { padding-top: 22px; } .sum h2 { font-size: 16px; font-weight: 680; letter-spacing: -.03em; color: var(--accent); margin-bottom: 8px; }
-.sum-t { width: 100%; border-collapse: collapse; font-size: 15px; } .sum-t th, .sum-t td { padding: 9px 10px 9px 0; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; } .sum-t th { width: 9.5em; font-weight: 650; } .sum-t td { color: var(--fg-2); } .sum-t .p { white-space: nowrap; text-align: right; color: var(--fg); font-weight: 680; }
-.sum-f { margin-top: 8px; font-size: 13px; line-height: 1.6; color: var(--fg-3); }
-.sum-two { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; }
-.sum-l { display: grid; gap: 6px; margin: 0; padding-left: 1.2em; font-size: 14.5px; line-height: 1.55; color: var(--fg-2); } .sum-l b { color: var(--fg); font-weight: 650; }
-.sum-foot { margin-top: 24px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 13.5px; line-height: 1.7; color: var(--fg-2); } .sum-foot b { color: var(--fg); }
-@media (max-width: 700px) { .sum-two { grid-template-columns: 1fr; } .sum-t th { width: auto; } .sum-t tr { display: grid; grid-template-columns: 1fr auto; } .sum-t td:not(.p) { grid-column: 1 / -1; order: 3; padding-top: 0; } }
-@media print {
-  @page { size: A4; margin: 12mm; }
-  html, body { background: #fff !important; } .nav, .foot, .sum-tools, .skip, .chatbot-fab, .toast-container { display: none !important; }
-  .page .cost-main { width: auto; padding: 0; } .sum { max-width: none; padding: 0; box-shadow: none; background: none; }
-  .sum h1 { font-size: 24px; } .sum section { padding-top: 14px; break-inside: avoid; } .sum-t { font-size: 12.5px; } .sum-t th, .sum-t td { padding: 6px 8px 6px 0; } .sum-l { font-size: 12px; gap: 3px; } .sum-f, .sum-foot { font-size: 11px; }
-  .sum-two { grid-template-columns: 1fr 1fr !important; gap: 18px; }
-}

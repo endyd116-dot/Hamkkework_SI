@@ -126,13 +126,12 @@ function layoutTrack() {
   if (reduced) {
     /* 첫 화면과 마지막 화면에만 가만히 떠 있는다 */
     const last = { ...A, y: h * .115, size: base * .98 };
-    track = [[0, { ...A, ...hero, alpha: 0 }], [h * .25, { ...A, ...hero, alpha: 0 }], [h * .7, { ...A, ...hero, alpha: 0 }], [fin.top - h * .5, { ...last, alpha: 0 }], [fin.top + fin.h - h, last], [fin.top + fin.h - h * .3, { ...last, y: h, alpha: 0 }]];
+    track = [[0, { ...A, ...hero }], [h * .25, { ...A, ...hero }], [h * .7, { ...A, ...hero, alpha: 0 }], [fin.top - h * .5, { ...last, alpha: 0 }], [fin.top + fin.h - h, last], [fin.top + fin.h - h * .3, { ...last, y: h, alpha: 0 }]];
     return;
   }
-  /* 첫 화면은 실제로 만든 화면을 보여 주고, 고래는 다음 구역부터 나온다 (2026-12-22 미리보기) */
   track = [
-    [0, { ...A, ...hero, alpha: 0 }],
-    [h * .30, { ...A, x: hero.x + w * .02, y: hero.y + h * .05, size: hero.size * 1.05, yaw: -.14, roll: -.11, pitch: .07, alpha: 0 }],
+    [0, { ...A, ...hero }],
+    [h * .30, { ...A, x: hero.x + w * .02, y: hero.y + h * .05, size: hero.size * 1.05, yaw: -.14, roll: -.11, pitch: .07 }],
     [dive.top, { ...A, x: w * .20, y: -h * .06, size: base * 1.2, yaw: -.44, roll: -.32, pitch: .18, alpha: .55, glow: 1 }],
     [dive.top + L * .30, { ...A, x: w * .36, y: -h * .34, size: base * 1.34, yaw: -.60, roll: -.44, pitch: .26, alpha: .30, glow: 1.1 }],
     [dive.top + L * .58, { ...A, x: w * .52, y: -h * .85, size: base * 1.5, yaw: -.72, roll: -.58, pitch: .32, alpha: 0 }],
@@ -313,7 +312,7 @@ addEventListener('touchend', () => ocean?.pointerLeave(), { passive: true });
    상단 바 · 메뉴 · 구간 이동 · 자동 감상
    ============================================================ */
 const nav = $('#nav'), menu = $('#menu'), menuBtn = $('#menuBtn'), gauge = $('#dotNav');
-const PLACES = [['hero', '처음'], ['who', '시작 가격'], ['cases', '레퍼런스'], ['platform', '운영 중인 AI'], ['pain', '막막할 때'], ['promise', '우리의 약속'], ['why', '왜 우리'], ['pricing', '견적'], ['process', '프로세스'], ['team', '팀'], ['faq', '질문'], ['contact', '상담']];
+const PLACES = [['hero', '처음'], ['cases', '레퍼런스'], ['platform', 'AI 플랫폼'], ['pain', '시장의 문제'], ['promise', '우리의 약속'], ['why', '왜 우리'], ['who', '이런 분들에게'], ['pricing', '견적 계산'], ['process', '프로세스'], ['team', '팀'], ['faq', '질문'], ['contact', '상담']];
 let marks = [], tone = '', lastDir = 0, active = '';
 function buildGauge() {
   gauge.innerHTML = PLACES.map(([id, label], i) => `<button type="button" data-target="${id}" style="--at:${i / (PLACES.length - 1)}"><span>${label}</span></button>`).join('') + '<i class="gauge-now" aria-hidden="true"></i>';

@@ -39,7 +39,7 @@ export const topicPages = (rate) => {
   return [
     /* ------------------------------------------------------------ 앱 */
     {
-      slug: 'app', cover: 'makukitchen', nav: '앱 개발', updated: '2026-12-22', ex: a.map((e) => e.total),
+      slug: 'app', cover: 'makukitchen', nav: '앱 개발', updated: '2026-12-22',
       title: '앱 개발 비용', titleTail: '어플 제작 규모별 예시 견적',
       desc: `핵심 기능만 먼저 확인하는 앱은 약 ${won(a[0].total)}, 첫 출시용 앱은 약 ${won(a[1].total)}입니다. 100만 원대 견적과 다른 점, 스토어 등록비처럼 따로 드는 돈까지 정리했습니다.`,
       h1: '앱 개발 비용,<br>얼마부터 시작할까요?',
@@ -96,7 +96,7 @@ ${[
 
     /* ------------------------------------------------------------ AI */
     {
-      slug: 'ai', cover: 'who-agent', nav: 'AI 개발', updated: '2026-12-22', ex: b.map((e) => e.total),
+      slug: 'ai', cover: 'who-agent', nav: 'AI 개발', updated: '2026-12-22',
       title: 'AI 개발 비용', titleTail: '챗봇·RAG·AI 에이전트 구축 단가',
       desc: `기능별 단가를 공개합니다. 분류·요약 ${won(rate.ai.llm_simple)}, 사내 문서 검색(RAG) ${won(rate.ai.rag)}, 업무를 처리하는 AI 에이전트 ${won(rate.ai.agent)}입니다. 예시 견적과 월 운영비 계산법도 담았습니다.`,
       h1: 'AI 개발 비용,<br>기능별로 얼마일까요?',
@@ -157,7 +157,7 @@ ${list(['매일 아침 오늘 할 일과 늦어지는 작업 정리', '정기 �
 
     /* ------------------------------------------------------------ 업무 프로그램·ERP */
     {
-      slug: 'erp', cover: 'who-ax', nav: '업무 프로그램·ERP', updated: '2026-12-22', ex: c.map((e) => e.total),
+      slug: 'erp', cover: 'who-ax', nav: '업무 프로그램·ERP', updated: '2026-12-22',
       title: '업무 프로그램·ERP 개발 비용', titleTail: '규모별 예시 견적',
       desc: `엑셀 하나를 시스템으로 바꾸면 약 ${won(c[0].total)}, 근태·급여·전자결재를 묶으면 약 ${won(c[1].total)}입니다. 구독형 ERP가 나은 경우와 금액을 가르는 항목을 정리했습니다.`,
       h1: '업무 프로그램과 ERP,<br>개발 비용은 얼마일까요?',
@@ -206,7 +206,7 @@ ${list(['<b>SIREN</b> 근태, 급여, 전자 근로계약, 전자결재, 지출�
 
     /* ------------------------------------------------------------ 홈페이지 */
     {
-      slug: 'web', cover: 'barun', nav: '홈페이지 제작', updated: '2026-12-22', ex: d.map((e) => e.total),
+      slug: 'web', cover: 'barun', nav: '홈페이지 제작', updated: '2026-12-22',
       title: '홈페이지 제작 비용', titleTail: '기업 홈페이지 규모별 예시 견적',
       desc: `회사 소개 홈페이지는 약 ${won(d[0].total)}, 직접 고치는 관리자 화면까지 넣으면 약 ${won(d[1].total)}입니다. 제작 도구로 충분한 경우와 견적서에서 확인할 항목, 매년 드는 돈을 정리했습니다.`,
       h1: '홈페이지 제작 비용,<br>어디까지 필요할까요?',
