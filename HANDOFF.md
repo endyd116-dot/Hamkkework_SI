@@ -9,11 +9,11 @@
 ## 🧭 다음 세션 시작점 (2026-12-23 기준 · 여기부터 읽을 것)
 
 ### 지금 상태
-- **라이브 = `main`** (마지막 `482bb91`, 다른 창이 올린 견적 금액 글꼴 변경). 사이트 https://siax.tbfa.co.kr
+- **라이브 = `main`** (마지막 화면 변경 `482bb91`, 다른 창이 올린 견적 금액 글꼴 변경. 그 뒤 커밋은 문서뿐). 사이트 https://siax.tbfa.co.kr
 - **미리보기 = `preview/plain-home` (`ee30fc7`, 아직 main에 합치지 않음)** → https://plain-home--hamkkework-si.netlify.app · 한 장 요약 `/summary`
   - 내용: «대표가 AI 도입을 알아보라고 시킨 20~40대 직원» 눈높이로 메인 개편. 첫 화면 «AI 도입, 무엇부터 할지 같이 정하고 직접 만들어 드립니다» + 실제 화면 3장 + 두 사람, 바로 아래 «무엇을 해 드리나요» 시작 가격 3칸(비용 페이지 계산값 763만·2,400만·356만), «시장이 망가졌다» → 찾아온 직원의 고민, 첫 약속 → «같은 일이 이렇게 달라집니다», 견적표는 `<details id="calcMore">`로 접음(링크·챗봇이 채우면 자동으로 열림), 고래는 첫 화면에서 숨기고 다음 구역부터, `/summary`(인쇄 A4 한 장·«링크 보내기»)
   - 출처: AM 메인 창이 «대표님 지시»로 전달한 개선안(12/22). 지난번 «화려·고급» 지시와 반대라 **PM이 이 창에서 직접 확인한 뒤에만 라이브**
-  - 승인되면: `git switch main && git merge --ff-only preview/plain-home` → `node scripts/prerender.mjs` → 점검(아래) → `netlify deploy --prod --dir .` → `node scripts/indexnow.mjs` → `git push origin main`
+  - 승인되면: `git switch main && git merge --no-edit preview/plain-home` (main에 문서 커밋이 더 있어 `--ff-only`는 실패한다. 미리보기는 HANDOFF.md를 건드리지 않아 충돌 없음, 12/23 확인) → `node scripts/prerender.mjs` → 점검(아래) → `netlify deploy --prod --dir .` → `node scripts/indexnow.mjs` → `git push origin main`
 - **같은 폴더를 다른 Claude 창(AM 메인, 함께워크 ON 메인)도 쓴다.** 작업이 끝나면 반드시 `main`으로 돌려 둘 것(미리보기 변경이 실수로 라이브에 나가지 않게). 라이브 배포는 `main`에서만
 
 ### 2026-12-21~22에 한 일 (커밋 순)
@@ -214,7 +214,9 @@ netlify deploy --prod --dir .
 
 각각의 구현 방법은 다음 세션에서 "Top X 적용해줘" 한 마디로 진행 가능.
 
-## 🧪 A/B 테스트 (현재 운영 중)
+## 🧪 A/B 테스트 (설정만 있고 실제 방문자는 집계되지 않음)
+
+> ⚠️ 2026-12-23 확인: 챗봇 대화 기록(`store.chatLogs`)과 AI 사용 기록(`usageLog`)은 **방문자 브라우저의 localStorage에만** 남는다. 서버(Blobs)로 올라가는 것은 관리자 브라우저가 `sync`로 올린 것뿐이고(5월 시험 대화 27건), 챗봇 서버 함수(`chat.js`)도 아무것도 저장하지 않는다. 그래서 아래 «AI 분석 (A/B)» 화면은 실제 방문자를 한 번도 세지 못했다. 방문자가 연락처를 남기면 상담 접수(`deliver.js`)로는 들어온다.
 
 - **변형 A (50%)**: 친근 톤 (기본 시스템 프롬프트)
 - **변형 B (50%)**: 격식 톤 (`[A/B 실험: 변형 B] 정중하고 격식 있는 존댓말…` 지침 추가)
