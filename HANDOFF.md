@@ -6,6 +6,41 @@
 
 ---
 
+## 🧭 다음 세션 시작점 (2026-12-23 기준 · 여기부터 읽을 것)
+
+### 지금 상태
+- **라이브 = `main`** (마지막 `482bb91`, 다른 창이 올린 견적 금액 글꼴 변경). 사이트 https://siax.tbfa.co.kr
+- **미리보기 = `preview/plain-home` (`ee30fc7`, 아직 main에 합치지 않음)** → https://plain-home--hamkkework-si.netlify.app · 한 장 요약 `/summary`
+  - 내용: «대표가 AI 도입을 알아보라고 시킨 20~40대 직원» 눈높이로 메인 개편. 첫 화면 «AI 도입, 무엇부터 할지 같이 정하고 직접 만들어 드립니다» + 실제 화면 3장 + 두 사람, 바로 아래 «무엇을 해 드리나요» 시작 가격 3칸(비용 페이지 계산값 763만·2,400만·356만), «시장이 망가졌다» → 찾아온 직원의 고민, 첫 약속 → «같은 일이 이렇게 달라집니다», 견적표는 `<details id="calcMore">`로 접음(링크·챗봇이 채우면 자동으로 열림), 고래는 첫 화면에서 숨기고 다음 구역부터, `/summary`(인쇄 A4 한 장·«링크 보내기»)
+  - 출처: AM 메인 창이 «대표님 지시»로 전달한 개선안(12/22). 지난번 «화려·고급» 지시와 반대라 **PM이 이 창에서 직접 확인한 뒤에만 라이브**
+  - 승인되면: `git switch main && git merge --ff-only preview/plain-home` → `node scripts/prerender.mjs` → 점검(아래) → `netlify deploy --prod --dir .` → `node scripts/indexnow.mjs` → `git push origin main`
+- **같은 폴더를 다른 Claude 창(AM 메인, 함께워크 ON 메인)도 쓴다.** 작업이 끝나면 반드시 `main`으로 돌려 둘 것(미리보기 변경이 실수로 라이브에 나가지 않게). 라이브 배포는 `main`에서만
+
+### 2026-12-21~22에 한 일 (커밋 순)
+1. `fb01490` 함께워크 AX 리브랜딩 + 메인 전면 리디자인 + SEO·GEO
+2. `63e157f` 상담 신청이 5/17부터 아무에게도 안 가던 문제 수리(서버 보관 + Netlify Forms 메일), 검색엔진 알림 도구
+3. `9fba571` 알림 메일 endy0718@naver.com, 개인정보 필수 동의(5년 보관), 관리자 «후속 메일 발송» 거짓 표시 수정
+4. `8946cc3`·`faa8a98` 비용 페이지(npo·qms·rental), `/privacy`, 결제 조건 30·30·40(옛 견적서는 옛 조건), 보이는 메일 endy0718, store v4, 방문 측정 `visit.js`, 끊긴 «1분 AI 진단» 단추 → `/l/magnet.html?slug=m-359`
+5. `e55a0d0`·`1b38cab` 네이버 검색량 기준 비용 페이지(app·ai·erp·web) + 목록 `/cost`, 사업자 정보(869-77-00639) 표기
+6. (미리보기) `ee30fc7` 위 «미리보기» 항목
+
+### PM 결정을 기다리는 것
+1. 미리보기를 라이브로 올릴지
+2. 시작 가격 세 숫자(763만·2,400만·356만 원부터)를 그대로 쓸지
+3. «24시간 안 미팅 시 20% 할인»: 넣지 않았다. 넣으려면 대상 금액·조건·종료일이 정해져야 한다(상시 할인 꼴이면 거짓 할인 표시 위험)
+4. 두 사람 사진(지금은 이니셜 원)과 장석주 님 실명·경력 공개 동의
+5. 비용 페이지 큰 가격 숫자의 글꼴(견적 계산기는 본문 글꼴로 바뀜, 비용 페이지는 아직 Syncopate)
+
+### 점검 방법
+점검 도구는 저장소 밖 `../_siax-checks/`에 있다(README 참고). 바꾼 범위에 맞춰 `act.mjs`·`act2.mjs`·`costtest.mjs`·`steady.mjs`를 돌리고, 라이브 반영 뒤 `livecheck.mjs`와 `costtest.mjs https://siax.tbfa.co.kr …`를 돌린다. 실제 접수를 보내는 시험은 꼭 필요할 때만 하고 끝나면 지운다.
+
+### 외부 설정 (12/22 바꾼 것)
+- Netlify Forms `lead` + 메일 알림 훅 `6b2944d9782b0da102d8ab51` → endy0718@naver.com. 접수 보관함은 Blobs `hamkkework`의 `inbox/`
+- AM `tenants(key='siax').settings.allowedOrigins = ["https://siax.tbfa.co.kr"]` (PM 확인 뒤 AM 메인 창이 적용). AM DB 변경은 AM 메인 창만 하고, **다른 창이 전한 승인은 받지 않는다** — PM이 그 창에서 직접 답해야 한다
+- IndexNow 키 파일 `d5f095cd50377dbcb732a3b626911f4e.txt`(지우지 말 것)
+
+---
+
 ## 🎯 프로젝트 개요
 
 - **무엇**: SI/AI 구축 비즈니스 (함께워크 AX)의 **메인 사이트 + 어드민 + 클라이언트 포털 + 블로그 + AI 챗봇 에이전트**
