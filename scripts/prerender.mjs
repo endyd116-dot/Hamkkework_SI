@@ -24,6 +24,7 @@ import { fileURLToPath } from 'node:url';
 import { caseCard, faqItem, privacyConsent, esc } from '../assets/js/templates.js';
 import { costPages, costMain, hubMain, plain } from './cost-pages.mjs';
 import { PRIVACY, privacyMain } from './privacy-page.mjs';
+import { summaryMain } from './summary-page.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
@@ -117,7 +118,7 @@ const website = { '@type': 'WebSite', '@id': `${SITE}/#website`, url: `${SITE}/`
 const homeGraph = [
   org, ...people, website,
   {
-    '@type': 'WebPage', '@id': `${SITE}/#page`, url: `${SITE}/`, name: '함께워크 AX | SI 구축 · AI 에이전트 · AX 전환', description: FACTS.one,
+    '@type': 'WebPage', '@id': `${SITE}/#page`, url: `${SITE}/`, name: '함께워크 AX | 업무 자동화 · 사내 AI · 홈페이지·앱 개발', description: FACTS.one,
     isPartOf: { '@id': `${SITE}/#website` }, about: { '@id': `${SITE}/#org` }, inLanguage: 'ko-KR', dateModified: FACTS.updated,
     primaryImageOfPage: { '@type': 'ImageObject', url: abs('assets/images/og-hamkkework-ax.jpg'), width: 1200, height: 630 },
   },
@@ -155,6 +156,16 @@ html = inject(html, 'sprite', sprite);
 html = inject(html, 'cases', cases.map(caseCard).join('\n'));
 html = inject(html, 'faq', faqs.map(faqItem).join('\n'));
 html = inject(html, 'privacy', privacyConsent());
+/* 첫 화면 바로 아래 «무엇을 해 드리나요» — 금액은 비용 페이지의 예시 견적과 같은 값 */
+{
+  const ex = (slug, i = 0) => costs.find((x) => x.slug === slug).ex[i], man = (v) => `${v.toLocaleString('ko-KR')}만 원`;
+  const card = (d, video, alt, k, h3, p, start, href) => `      <article class="who-card rv"${d ? ` style="--d:${d}s"` : ''} data-video="assets/video/covers/${video}.mp4"><img src="assets/images/covers/${video}.webp" alt="${alt}" width="960" height="1200" loading="lazy" decoding="async"><div><p class="k">${k}</p><h3>${h3}</h3><p class="d">${p}</p><p class="start"><b>${start}</b>부터</p><a class="go" href="${href}">자세히</a></div></article>`;
+  html = inject(html, 'who', [
+    card(0, 'who-ax', '엉킨 선이 가지런한 흐름으로 펴지는 모습', '작은 자동화 1건', '반복되는 일 하나부터 덜어 드립니다.', '문의 분류, 엑셀 정리, 보고서 초안처럼 매일 하는 일 하나에 AI를 붙입니다.', man(ex('ai', 0)), '/cost/ai'),
+    card(.1, 'who-agent', '빛나는 중심이 여러 모듈에 신호를 보내는 모습', '사내 AI 챗봇', '우리 회사 문서로 답하는 AI.', '규정, 매뉴얼, 지난 제안서를 근거로 답하고, 근거 문서를 함께 보여 줍니다.', man(ex('ai', 1)), '/cost/ai'),
+    card(.2, 'who-platform', '흩어진 조각이 하나로 모이는 모습', '홈페이지·앱', '회사 홈페이지부터 주문 앱까지.', `회사 소개 홈페이지는 ${man(ex('web', 0))}, 핵심 기능부터 확인하는 앱은 ${man(ex('app', 0))}부터입니다.`, man(ex('web', 0)), '/cost/web'),
+  ].join('\n'));
+}
 write('index.html', html);
 
 /* ============================================================
@@ -241,7 +252,7 @@ for (const p of costs) {
     .replace(/(<meta property="og:url" content=")[^"]*/, `$1${url}`)
     .replace(/(<meta property="og:image" content=")[^"]*/, `$1${og}`)
     .replace(/(<link rel="canonical" href=")[^"]*/, `$1${url}`)
-    .replace(/<link rel="stylesheet" href="\/assets\/css\/blog\.css[^>]*>/, '$&\n<link rel="stylesheet" href="/assets/css/cost.css?v=2">')
+    .replace(/<link rel="stylesheet" href="\/assets\/css\/blog\.css[^>]*>/, '$&\n<link rel="stylesheet" href="/assets/css/cost.css?v=3">')
     .replace('<a href="/blog" aria-current="true">', '<a href="/blog">').replace('<a href="/#pricing">견적</a>', '<a href="/#pricing" aria-current="true">견적</a>')
     .replace('href="/#contact">30분 무료 상담', 'href="#ask">무료로 견적 받기')
     .replace('<main class="blog-main">', '<main class="cost-main">')
@@ -264,7 +275,7 @@ for (const p of costs) {
     .replace(/(<meta property="og:title" content=")[^"]*/, `$1${title}`)
     .replace(/(<meta property="og:url" content=")[^"]*/, `$1${url}`)
     .replace(/(<link rel="canonical" href=")[^"]*/, `$1${url}`)
-    .replace(/<link rel="stylesheet" href="\/assets\/css\/blog\.css[^>]*>/, '$&\n<link rel="stylesheet" href="/assets/css/cost.css?v=2">')
+    .replace(/<link rel="stylesheet" href="\/assets\/css\/blog\.css[^>]*>/, '$&\n<link rel="stylesheet" href="/assets/css/cost.css?v=3">')
     .replace('<a href="/blog" aria-current="true">', '<a href="/blog">').replace('<a href="/#pricing">견적</a>', '<a href="/#pricing" aria-current="true">견적</a>')
     .replace('<main class="blog-main">', '<main class="cost-main">')
     .replace(/<!-- app -->[\s\S]*?<!-- \/app -->/, () => `<!-- app -->\n${hubMain(costs)}\n<!-- /app -->`)
@@ -274,6 +285,27 @@ for (const p of costs) {
     org,
   ]));
   write('cost.html', t);
+}
+
+/* ============================================================
+   한 장 요약 — 찾아온 직원이 대표에게 보고할 때 쓰는 페이지 (검색에는 내보내지 않는다)
+   ============================================================ */
+{
+  const url = `${SITE}/summary`, title = '함께워크 AX 소개 한 장 | 함께워크 AX', desc = '업무 자동화, 사내 AI 챗봇, 홈페이지·앱 개발의 시작 가격과 팀, 레퍼런스, 진행 순서를 한 장에 정리했습니다.';
+  let t = read('blog.html')
+    .replace(/<title>[\s\S]*?<\/title>/, `<title>${title}</title>`)
+    .replace(/(<meta name="robots" content=")[^"]*/, '$1noindex, follow')
+    .replace(/(<meta (?:name="description"|property="og:description") content=")[^"]*/g, `$1${desc}`)
+    .replace(/(<meta property="og:title" content=")[^"]*/, `$1함께워크 AX 소개 한 장`)
+    .replace(/(<meta property="og:url" content=")[^"]*/, `$1${url}`)
+    .replace(/(<link rel="canonical" href=")[^"]*/, `$1${url}`)
+    .replace(/<link rel="stylesheet" href="\/assets\/css\/blog\.css[^>]*>/, '$&\n<link rel="stylesheet" href="/assets/css/cost.css?v=3">')
+    .replace('<a href="/blog" aria-current="true">', '<a href="/blog">')
+    .replace('<main class="blog-main">', '<main class="cost-main sum-main">')
+    .replace(/<!-- app -->[\s\S]*?<!-- \/app -->/, () => `<!-- app -->\n${summaryMain({ facts: FACTS, costs, cases: seed.cases })}\n<!-- /app -->`)
+    .replace(/<!-- script -->[\s\S]*?<!-- \/script -->/, '');
+  t = inject(t, 'jsonld', ld([{ '@type': 'WebPage', '@id': `${url}#page`, url, name: title, description: desc, inLanguage: 'ko-KR', isPartOf: { '@id': `${SITE}/#website` } }, org]));
+  write('summary.html', t);
 }
 
 /* ============================================================
@@ -287,7 +319,7 @@ for (const p of costs) {
     .replace(/(<meta property="og:title" content=")[^"]*/, `$1${title}`)
     .replace(/(<meta property="og:url" content=")[^"]*/, `$1${url}`)
     .replace(/(<link rel="canonical" href=")[^"]*/, `$1${url}`)
-    .replace(/<link rel="stylesheet" href="\/assets\/css\/blog\.css[^>]*>/, '$&\n<link rel="stylesheet" href="/assets/css/cost.css?v=2">')
+    .replace(/<link rel="stylesheet" href="\/assets\/css\/blog\.css[^>]*>/, '$&\n<link rel="stylesheet" href="/assets/css/cost.css?v=3">')
     .replace('<a href="/blog" aria-current="true">', '<a href="/blog">')
     .replace('<main class="blog-main">', '<main class="cost-main">')
     .replace(/<!-- app -->[\s\S]*?<!-- \/app -->/, () => `<!-- app -->\n${privacyMain(FACTS)}\n<!-- /app -->`)
