@@ -82,7 +82,7 @@ const FACTS = {
     ['운영·유지보수', '6개월 무상 하자보증 이후 구축한 팀이 그대로 유지보수를 맡습니다. 통상 개발비의 연 10~15%입니다.'],
   ],
   steps: seed.process_steps,
-  updated: '2026-12-22',
+  updated: '2026-12-23',
 };
 
 const won = (man) => `${man.toLocaleString('ko-KR')}만 원`;
@@ -252,7 +252,7 @@ for (const p of costs) {
     .replace(/(<meta property="og:url" content=")[^"]*/, `$1${url}`)
     .replace(/(<meta property="og:image" content=")[^"]*/, `$1${og}`)
     .replace(/(<link rel="canonical" href=")[^"]*/, `$1${url}`)
-    .replace(/<link rel="stylesheet" href="\/assets\/css\/blog\.css[^>]*>/, '$&\n<link rel="stylesheet" href="/assets/css/cost.css?v=3">')
+    .replace(/<link rel="stylesheet" href="\/assets\/css\/blog\.css[^>]*>/, '$&\n<link rel="stylesheet" href="/assets/css/cost.css?v=4">')
     .replace('<a href="/blog" aria-current="true">', '<a href="/blog">').replace('<a href="/#pricing">견적</a>', '<a href="/#pricing" aria-current="true">견적</a>')
     .replace('href="/#contact">30분 무료 상담', 'href="#ask">무료로 견적 받기')
     .replace('<main class="blog-main">', '<main class="cost-main">')
@@ -275,7 +275,7 @@ for (const p of costs) {
     .replace(/(<meta property="og:title" content=")[^"]*/, `$1${title}`)
     .replace(/(<meta property="og:url" content=")[^"]*/, `$1${url}`)
     .replace(/(<link rel="canonical" href=")[^"]*/, `$1${url}`)
-    .replace(/<link rel="stylesheet" href="\/assets\/css\/blog\.css[^>]*>/, '$&\n<link rel="stylesheet" href="/assets/css/cost.css?v=3">')
+    .replace(/<link rel="stylesheet" href="\/assets\/css\/blog\.css[^>]*>/, '$&\n<link rel="stylesheet" href="/assets/css/cost.css?v=4">')
     .replace('<a href="/blog" aria-current="true">', '<a href="/blog">').replace('<a href="/#pricing">견적</a>', '<a href="/#pricing" aria-current="true">견적</a>')
     .replace('<main class="blog-main">', '<main class="cost-main">')
     .replace(/<!-- app -->[\s\S]*?<!-- \/app -->/, () => `<!-- app -->\n${hubMain(costs)}\n<!-- /app -->`)
@@ -299,7 +299,7 @@ for (const p of costs) {
     .replace(/(<meta property="og:title" content=")[^"]*/, `$1함께워크 AX 소개 한 장`)
     .replace(/(<meta property="og:url" content=")[^"]*/, `$1${url}`)
     .replace(/(<link rel="canonical" href=")[^"]*/, `$1${url}`)
-    .replace(/<link rel="stylesheet" href="\/assets\/css\/blog\.css[^>]*>/, '$&\n<link rel="stylesheet" href="/assets/css/cost.css?v=3">')
+    .replace(/<link rel="stylesheet" href="\/assets\/css\/blog\.css[^>]*>/, '$&\n<link rel="stylesheet" href="/assets/css/cost.css?v=4">')
     .replace('<a href="/blog" aria-current="true">', '<a href="/blog">')
     .replace('<main class="blog-main">', '<main class="cost-main sum-main">')
     .replace(/<!-- app -->[\s\S]*?<!-- \/app -->/, () => `<!-- app -->\n${summaryMain({ facts: FACTS, costs, cases: seed.cases })}\n<!-- /app -->`)
@@ -319,7 +319,7 @@ for (const p of costs) {
     .replace(/(<meta property="og:title" content=")[^"]*/, `$1${title}`)
     .replace(/(<meta property="og:url" content=")[^"]*/, `$1${url}`)
     .replace(/(<link rel="canonical" href=")[^"]*/, `$1${url}`)
-    .replace(/<link rel="stylesheet" href="\/assets\/css\/blog\.css[^>]*>/, '$&\n<link rel="stylesheet" href="/assets/css/cost.css?v=3">')
+    .replace(/<link rel="stylesheet" href="\/assets\/css\/blog\.css[^>]*>/, '$&\n<link rel="stylesheet" href="/assets/css/cost.css?v=4">')
     .replace('<a href="/blog" aria-current="true">', '<a href="/blog">')
     .replace('<main class="blog-main">', '<main class="cost-main">')
     .replace(/<!-- app -->[\s\S]*?<!-- \/app -->/, () => `<!-- app -->\n${privacyMain(FACTS)}\n<!-- /app -->`)

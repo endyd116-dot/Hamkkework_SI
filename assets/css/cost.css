@@ -11,6 +11,8 @@
 .crumb { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: 15px; color: var(--fg-3); } .crumb a { color: var(--accent); font-weight: 600; } .crumb span::before { content: "/"; margin-right: 10px; color: var(--line); }
 .cost-hero h1 { margin-top: 18px; font-size: clamp(30px, 3.7vw, 62px); line-height: 1.2; letter-spacing: -.055em; font-weight: 660; text-wrap: balance; }
 .from { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; margin-top: clamp(24px, 2.8vw, 46px); font-size: clamp(18px, 1.7vw, 28px); font-weight: 600; letter-spacing: -.04em; }
+/* 2026-12-23: 금액 숫자는 견적 계산기처럼 본문 글꼴(Pretendard). 통계 숫자(.facts .num)는 장식 글꼴 유지 */
+.from .num, .price .num { font-family: var(--font); font-weight: 650; letter-spacing: -.035em; font-variant-numeric: tabular-nums; }
 .from .num { font-size: clamp(58px, 7.9vw, 138px); line-height: .95; color: var(--blue); } html[data-theme="dark"] .from .num { color: var(--aqua); }
 .cost-hero .lead { margin-top: clamp(18px, 1.8vw, 28px); }
 .acts { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 26px; margin-top: clamp(24px, 2.4vw, 38px); }
