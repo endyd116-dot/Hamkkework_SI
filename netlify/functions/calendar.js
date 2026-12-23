@@ -87,10 +87,11 @@ function foldLines(text) {
 }
 
 export default async (req) => {
-  // (선택) 토큰 검증 — 환경변수 CALENDAR_TOKEN 있으면 ?token= 필수
+  // 🔐 열쇠(CALENDAR_TOKEN)가 맞을 때만 연다. 열쇠를 정하지 않았으면 닫는다.
+  // 2026-12-23까지는 열쇠가 없으면 그냥 열려 있어서 고객 이름과 전화번호가 밖에서 보였다. 다시 «있으면 검사»로 되돌리지 말 것
   const url = new URL(req.url);
   const requiredToken = process.env.CALENDAR_TOKEN;
-  if (requiredToken && url.searchParams.get('token') !== requiredToken) {
+  if (!requiredToken || url.searchParams.get('token') !== requiredToken) {
     return new Response('Unauthorized', { status: 401 });
   }
 
@@ -230,7 +231,7 @@ export default async (req) => {
     headers: {
       'Content-Type': 'text/calendar; charset=utf-8',
       'Content-Disposition': 'inline; filename="hamkkework-calendar.ics"',
-      'Cache-Control': 'public, max-age=300', // 5분 캐시 (잦은 호출 방지)
+      'Cache-Control': 'private, no-store', // 고객 정보가 들어 있으므로 중간 서버에 남기지 않는다
     },
   });
 };

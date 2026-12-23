@@ -91,7 +91,7 @@ export default async (req) => {
   const url = new URL(req.url);
   const secret = url.searchParams.get('secret') || req.headers.get('x-cron-secret');
   const expected = process.env.CRON_SECRET;
-  if (expected && secret !== expected) {
+  if (!expected || secret !== expected) { // 열쇠를 정하지 않았으면 닫는다 (2026-12-23 전에는 누구나 부를 수 있었고 고객 메일 주소가 응답에 나왔다)
     return new Response(JSON.stringify({ error: 'unauthorized' }), { status: 401 });
   }
 
