@@ -761,7 +761,7 @@ async function executeAction(action) {
         message: `${data.name}님 PM 연락 요청 등록`,
         card: {
           icon: urgent ? '🚨' : '📞',
-          title: `PM 연락 요청 (${urgent ? 'URGENT' : 'NORMAL'})`,
+          title: urgent ? '급한 연락 요청' : 'PM 연락 요청',
           rows: [
             ['이름', data.name],
             ['방법', methodKr],
@@ -769,7 +769,7 @@ async function executeAction(action) {
             data.preferredTime && ['선호 시간', data.preferredTime],
             data.topic && ['주제', data.topic],
           ].filter(Boolean),
-          footer: urgent ? '🚨 30분 이내 박두용 PM이 직접 연락드립니다.' : '✓ 박두용 PM에게 전달했습니다. 가능한 시간대에 연락드리겠습니다.',
+          footer: urgent ? '✓ 급한 요청으로 전달했습니다. 바로 통화가 필요하시면 010-2807-5242로 전화 주세요.' : '✓ 박두용 PM에게 전달했습니다. 가능한 시간대에 연락드리겠습니다.',
           tone: 'success',
         },
       };
