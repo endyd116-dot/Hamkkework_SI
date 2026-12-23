@@ -2553,7 +2553,7 @@ async function loadChatUse() {
   box.innerHTML = `
     <h3>챗봇을 쓴 방문자</h3>
     <div class="desc">하루에 한 사람당 한 번만 셉니다. 다음 날 다시 오면 다시 셉니다. 누구인지와 대화 내용은 저장하지 않습니다. 2026년 12월 24일부터 세기 시작했습니다.</div>
-    <table class="adm-table" style="max-width:560px">${head('기간')}<tbody>${row('오늘', sum(1, all), true)}${row('최근 7일', sum(7, all))}${row('최근 30일', sum(30, all))}${row('30일 중 광고로 온 사람', sum(30, (d) => d.ad))}</tbody></table>
+    <table class="adm-table" style="max-width:560px">${head('기간')}<tbody>${row('오늘', sum(1, all), true)}${row('최근 7일', sum(7, all))}${row('최근 30일', sum(30, all))}${row('30일 중 광고로 온 사람', sum(30, (d) => d.ad))}${row('30일 중 비용 페이지에서 쓴 사람', sum(30, (d) => d.cost || d.ad))}</tbody></table>
     <table class="adm-table" style="max-width:560px;margin-top:18px">${head('챗봇 말투 (30일)')}<tbody>${row('친근한 말투 (A)', sum(30, (d) => d.A))}${row('격식 있는 말투 (B)', sum(30, (d) => d.B))}</tbody></table>
     ${used.length ? `<table class="adm-table" style="max-width:560px;margin-top:18px">${head('날짜')}<tbody>${used.map((d) => row(day(d.d), d)).join('')}</tbody></table>` : '<div class="desc" style="margin-top:14px">아직 챗봇을 연 방문자가 없습니다.</div>'}`;
 }

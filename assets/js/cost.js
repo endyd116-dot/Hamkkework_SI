@@ -4,6 +4,34 @@
  */
 import { deliver } from './deliver.js';
 
+/* 챗봇 — 단추는 바로 보이고, 본체는 화면이 다 뜬 뒤나 단추에 손이 닿을 때 불러온다 (첫 화면을 느리게 하지 않게) */
+const fab = document.getElementById('chatbotFab');
+if (fab) {
+  let bot = null, ready = false;
+  // 레퍼런스와 FAQ가 있어야 제대로 답하므로 기본 자료까지 받고 연다. 다만 1.2초 넘게 기다리게 하지는 않는다
+  const seed = () => import('./store.js').then((m) => m.ensureSeed()).catch(() => {});
+  const load = () => (bot ||= Promise.all([import('./chatbot.js'), Promise.race([seed(), new Promise((r) => setTimeout(r, 1200))])]).then(() => { ready = true; }, () => { bot = null; }));
+  fab.addEventListener('click', async () => {
+    if (ready) return; // 챗봇이 스스로 연다
+    await load();
+    if (ready) fab.click(); else document.getElementById('ask').scrollIntoView({ behavior: 'smooth' }); // 못 불러오면 신청 폼으로
+  });
+  for (const ev of ['pointerenter', 'focus']) fab.addEventListener(ev, load, { once: true });
+  const later = () => (window.requestIdleCallback || ((f) => setTimeout(f, 1500)))(load, { timeout: 5000 });
+  if (document.readyState === 'complete') later(); else window.addEventListener('load', later, { once: true });
+
+  // 챗봇의 «자세히» → 폼의 개인정보 안내. 신청을 마쳐 폼이 없으면 처리방침 페이지로
+  document.querySelector('.chat-privacy a')?.addEventListener('click', (e) => {
+    const box = document.querySelector('#privacy details');
+    if (!box) { e.preventDefault(); location.href = '/privacy'; return; }
+    document.getElementById('chatbotClose')?.click(); box.open = true;
+  });
+}
+window.showToast ||= (text, type = '') => { // 챗봇의 «복사했습니다» 같은 짧은 알림
+  const t = Object.assign(document.createElement('div'), { className: `toast ${type}`, textContent: text });
+  document.getElementById('toastContainer')?.append(t); setTimeout(() => t.remove(), 3400);
+};
+
 const form = document.getElementById('costForm'), msg = document.getElementById('cfMsg'), btn = form.querySelector('button[type=submit]');
 const say = (text, bad = false) => { msg.textContent = text; msg.classList.toggle('bad', bad); };
 

@@ -28,6 +28,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="/assets/css/tokens.css?v=4">
+<link rel="stylesheet" href="/assets/css/chatbot.css?v=2">
 <link rel="stylesheet" href="/assets/css/landing.css?v=9">
 <link rel="stylesheet" href="/assets/css/blog.css?v=1">
 <link rel="stylesheet" href="/assets/css/cost.css?v=5">
@@ -192,6 +193,38 @@
 </footer>
 
 <script src="/assets/js/visit.js" defer></script>
+<button class="chatbot-fab" id="chatbotFab" aria-label="AI 상담 챗봇 열기">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+</button>
+<div class="chatbot-panel" id="chatbotPanel" role="dialog" aria-label="AI 상담" data-lenis-prevent>
+  <div class="chatbot-header">
+    <div class="who">
+      <div class="avatar"><svg class="mark" aria-hidden="true"><use href="#mark"/></svg></div>
+      <div>
+        <div class="name">함께워크 AX 상담</div>
+        <div class="status">AI가 답하고, 연락은 PM이 드립니다</div>
+      </div>
+    </div>
+    <button class="chatbot-close" id="chatbotClose" aria-label="닫기">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+    </button>
+  </div>
+  <div class="chatbot-body" id="chatbotBody"></div>
+  <div class="chat-suggestions" id="chatSuggestions">
+    <button class="chat-suggestion">첫 미팅은 어떻게 하나요?</button>
+    <button class="chat-suggestion">기간은 얼마나 걸려요?</button>
+    <button class="chat-suggestion">우리 상황에 맞는 구성이 궁금해요</button>
+    <button class="chat-suggestion">비슷한 걸 만들어 본 적 있나요?</button>
+  </div>
+  <div class="chatbot-input">
+    <input id="chatInput" type="text" placeholder="질문을 입력하세요…" autocomplete="off">
+    <button id="chatSend" aria-label="전송">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4z"/></svg>
+    </button>
+  </div>
+  <p class="chat-privacy">연락처를 남기시면 상담 회신에 쓰고 5년 뒤 파기합니다. <a href="#privacy">자세히</a></p>
+</div>
+<div class="toast-container" id="toastContainer" role="status"></div>
 <script type="module" src="/assets/js/cost.js"></script>
 </body>
 </html>

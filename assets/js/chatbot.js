@@ -132,13 +132,23 @@ function escapeHtml(s) {
     .replace(/"/g, '&quot;');
 }
 
+/** 답변 속 링크가 이 페이지 안의 어느 자리를 가리키는지. 첫 미팅 신청(/#contact)은 어느 페이지든 그 페이지의 폼으로 */
+function inPage(href) {
+  let u; try { u = new URL(href, location.href); } catch { return null; }
+  const id = u.hash.slice(1);
+  if (u.origin !== location.origin || !id) return null;
+  return id === 'contact' ? formBox() : u.pathname === location.pathname ? document.getElementById(id) : null;
+}
+
 /** Lightweight markdown-ish formatting for bot bubbles */
 function fmtAnswer(text) {
   let s = escapeHtml(text);
   s = s.replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>');
   s = s.replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_, label, href) => {
+    if (!/^(https?:|\/|#|mailto:|tel:)/i.test(href.trim())) return label; // 그 밖의 주소는 글자로만
     const safeHref = href.replace(/"/g, '&quot;');
-    return `<a href="${safeHref}" style="color:var(--cobalt);text-decoration:underline;font-weight:600">${escapeHtml(label)}</a>`;
+    // 다른 페이지로 가는 링크는 새 창으로 — 같은 창에서 열면 대화가 사라진다
+    return `<a href="${safeHref}"${inPage(href) || /^(mailto|tel):/i.test(href) ? '' : ' target="_blank" rel="noopener"'} style="color:var(--cobalt);text-decoration:underline;font-weight:600">${escapeHtml(label)}</a>`;
   });
   s = s.replace(/\n/g, '<br>');
   return s;
@@ -238,6 +248,11 @@ function extractActions(text) {
    실제로 전달됐을 때만 true. 브라우저에만 저장하고 "전달했다"고 말하면 안 된다.
    ============================================================ */
 const DELIVERY_FAILED = { ok: false, message: '지금 접수가 되지 않았어요. 전화 010-2807-5242 또는 메일 endy0718@naver.com으로 남겨 주시면 바로 연락드리겠습니다.' };
+/** 이 페이지의 첫 미팅 신청 자리 — 메인은 #contact, 비용 페이지는 #ask */
+const formBox = () => document.getElementById('contact') || document.getElementById('ask');
+/** 비용 페이지에서 보고 있는 분야(«홈페이지 제작 비용»). 메인에서는 빈 값 */
+const pageTopic = () => document.getElementById('costForm')?.dataset.topic || '';
+const goTo = (el) => el?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 const delivered = new Set(); // 이 대화에서 이미 전달한 연락처
 let deliverTries = 0; // 전달을 시도한 횟수(성공·실패 모두)
 const userTexts = () => conversation.filter((m) => m.role === 'user').map((m) => m.text);
@@ -263,14 +278,15 @@ function countUse(step) {
       localStorage.setItem(KEY, JSON.stringify({ ...cur, [s]: 1 }));
     } catch { return; } // 표시를 남길 수 없으면 같은 사람을 여러 번 세게 되므로 아예 세지 않는다
     let ad = 0; try { ad = sessionStorage.getItem('hamkkework.ad') ? 1 : 0; } catch { /* 없음 */ }
-    fetch('/api/chat-stat', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ s, v: variant, ad }) }).catch(() => {});
+    fetch('/api/chat-stat', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ s, v: variant, ad, p: pageTopic() ? 'c' : 'm' }) }).catch(() => {});
   }
 }
 
 async function deliverLead(lead) {
   if (store.auth.get()?.email) return true; // 운영자가 어드민에서 직접 넣는 기록은 알림을 보내지 않는다
   deliverTries++;
-  const done = await deliver(lead);
+  const topic = pageTopic(); // 어떤 비용 페이지를 보다가 남겼는지 PM이 메일만 보고도 알 수 있게
+  const done = await deliver(topic ? { ...lead, message: [lead.message, `보던 페이지: ${topic}`].filter(Boolean).join('\n') } : lead);
   if (done) { [lead.email, lead.phone].filter(Boolean).forEach((c) => delivered.add(contactKey(String(c)))); countUse('lead'); }
   return done;
 }
@@ -411,6 +427,10 @@ async function executeAction(action) {
         lf_type: data.type,
         lf_budget: data.budget,
         lf_msg: data.message,
+        cf_name: data.name, // 비용 페이지 폼
+        cf_company: data.company,
+        cf_contact: data.phone || data.email,
+        cf_msg: data.message,
       };
       Object.entries(fields).forEach(([id, value]) => {
         if (!value) return;
@@ -424,16 +444,15 @@ async function executeAction(action) {
           el.value = value;
         }
       });
-      // scroll to contact form
-      document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      goTo(formBox());
       return {
         ok: true,
         message: '상담 폼이 미리 채워졌습니다',
         card: {
           icon: '📝',
           title: '상담 폼을 미리 채워드렸어요',
-          rows: Object.entries(fields).filter(([, v]) => v).map(([k, v]) => [k.replace('lf_', ''), v]),
-          footer: '내용을 확인하시고 [상담 요청 보내기] 버튼을 눌러주세요.',
+          rows: [['이름', data.name], ['회사', data.company], ['연락처', data.phone], ['이메일', data.email], ['필요한 일', data.type], ['설명', data.message]].filter(([, v]) => v),
+          footer: '내용을 확인하시고 [첫 미팅 신청하기] 버튼을 눌러 주세요.',
           tone: 'info',
         },
       };
@@ -448,7 +467,12 @@ async function executeAction(action) {
         why: 'Why us', pricing: '견적 계산기', cases: '레퍼런스',
         process: '프로세스', team: '팀', faq: 'FAQ', contact: '상담 폼',
       };
-      document.getElementById(data.target)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      const spot = data.target === 'contact' ? formBox() : document.getElementById(data.target);
+      if (!spot) { // 비용 페이지에는 없는 구역(레퍼런스 등) — 보던 페이지와 대화를 잃지 않게 새 창 링크로 준다
+        bubble(fmtAnswer(`메인 페이지에 있습니다. [${labels[data.target] || data.target} 보기](/#${data.target})`), 'bot', true);
+        return { ok: true, message: '메인 페이지 링크를 드렸습니다' };
+      }
+      goTo(spot);
       closePanel();  // close chatbot so user sees the section
       return {
         ok: true,
@@ -462,7 +486,7 @@ async function executeAction(action) {
     case 'prefill_quote': {
       // 2026-12-23 PM 결정: 메인에서 견적 계산기를 뺐다(금액보다 첫 미팅). 계산기가 없으면 금액 대신 첫 미팅 폼으로 안내한다
       if (!document.getElementById('total_val')) {
-        document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        goTo(formBox());
         return { ok: true, message: '금액은 범위와 개발 수준에 따라 달라서, 30분 첫 미팅에서 범위를 정한 뒤 견적서로 드립니다' };
       }
       const setVal = (id, val) => {
@@ -940,6 +964,11 @@ async function askGemini({ onToken, onToolCall, onToolResult } = {}) {
       };
     }
   }
+
+  // 비용 페이지에서는 무엇을 보고 있는지도 알려 준다 («얼마나 걸려요?»만 물어도 알아듣게).
+  // «비용»이라는 말은 뺀다 — 서버가 그 말을 보고 비싼 모델로 보내고, 모든 말이 가격 질문처럼 보인다
+  const topic = pageTopic().replace(/ ?비용$/, ''), lastMsg = messages[messages.length - 1];
+  if (topic && lastMsg?.role === 'user') messages[messages.length - 1] = { ...lastMsg, text: `[손님이 보고 있는 페이지: ${topic} 안내]\n${lastMsg.text}` };
 
   // 🔐 어드민이면 X-Admin-Token 헤더 첨부 — 서버가 토큰 검증해서 운영자 모드 허용
   // 토큰 없으면 자동으로 고객 모드로 강등됨 (도구 미부착)
@@ -1427,8 +1456,9 @@ function openPanel() {
       if (nameEl) nameEl.textContent = `${auth.name || '운영자'} 어시스턴트`;
     } else {
       const cfg = store.chatConfig.get();
-      greet = cfg.greeting ||
-        '안녕하세요! 함께워크 AX AI 에이전트입니다. 질문도 좋고, "대신 상담 신청해줘" 식으로 부탁하셔도 됩니다.';
+      const topic = pageTopic().replace(/ ?비용$/, ''); // 비용 페이지에서는 보고 있는 분야로 말을 건다
+      greet = topic ? `안녕하세요! 함께워크 AX AI 상담입니다. ${topic}에 대해 궁금한 점을 편하게 물어보세요.`
+        : cfg.greeting || '안녕하세요! 함께워크 AX AI 상담입니다. 레퍼런스·AI 도입·첫 미팅 등 무엇이든 물어보세요.';
     }
 
     bubble(greet, 'bot');
@@ -1593,7 +1623,17 @@ function wire() {
   suggestionsEl?.querySelectorAll('.chat-suggestion').forEach((btn) => {
     btn.addEventListener('click', () => send(btn.textContent.trim()));
   });
+  // 답변 속 링크가 이 페이지 안을 가리키면 창을 닫고 그 자리로 간다 (휴대폰에서는 챗봇 창이 화면을 덮는다)
+  body?.addEventListener('click', (e) => {
+    const a = e.target.closest('a[href]'), spot = a && inPage(a.getAttribute('href'));
+    if (!spot) return;
+    e.preventDefault();
+    closePanel();
+    goTo(spot);
+  });
   initSaveMenu();
 }
 
-document.addEventListener('DOMContentLoaded', wire);
+// 비용 페이지는 화면이 다 뜬 뒤 이 파일을 불러오므로(cost.js) 그때는 DOMContentLoaded가 이미 지나 있다
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wire);
+else wire();

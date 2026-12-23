@@ -220,6 +220,13 @@ ${md(p.content)}
 /* ============================================================
    분야별 구축 비용 — blog.html 의 머리·메뉴·바닥글을 그대로 쓴다
    ============================================================ */
+/* 챗봇 창은 index.html 것을 그대로 가져온다 — 고칠 곳을 한 곳으로 두려고. 추천 질문만 비용 페이지에 맞게 바꾼다 */
+const chatWidget = (() => {
+  const h = read('index.html').replace(/\r\n/g, '\n'), i = h.indexOf('<button class="chatbot-fab"'), j = h.indexOf('<div class="toast-container"', i);
+  const w = h.slice(i, j).trimEnd().replace(/(<div class="chat-suggestions"[^>]*>)[\s\S]*?(\n  <\/div>)/, (_, a, z) => a + ['첫 미팅은 어떻게 하나요?', '기간은 얼마나 걸려요?', '우리 상황에 맞는 구성이 궁금해요', '비슷한 걸 만들어 본 적 있나요?'].map((q) => `\n    <button class="chat-suggestion">${q}</button>`).join('') + z);
+  if (i < 0 || j < 0 || !w.includes('기간은 얼마나 걸려요?')) throw new Error('index.html의 챗봇 창을 찾지 못했습니다');
+  return `${w}\n<div class="toast-container" id="toastContainer" role="status"></div>`;
+})();
 for (const p of costs) {
   const url = `${SITE}/cost/${p.slug}`, title = `${p.title}, ${p.titleTail} | 함께워크 AX`, og = abs(`assets/images/og-cost-${p.slug}-m.jpg`); // 12/23 금액 없는 공유 이미지(이미지 폴더는 1년 고정 캐시라 새 이름)
   let t = read('blog.html')
@@ -231,12 +238,13 @@ for (const p of costs) {
     .replace(/(<meta property="og:url" content=")[^"]*/, `$1${url}`)
     .replace(/(<meta property="og:image" content=")[^"]*/, `$1${og}`)
     .replace(/(<link rel="canonical" href=")[^"]*/, `$1${url}`)
+    .replace('<link rel="stylesheet" href="/assets/css/landing.css', '<link rel="stylesheet" href="/assets/css/chatbot.css?v=2">\n$&')
     .replace(/<link rel="stylesheet" href="\/assets\/css\/blog\.css[^>]*>/, '$&\n<link rel="stylesheet" href="/assets/css/cost.css?v=5">')
     .replace('<a href="/blog" aria-current="true">', '<a href="/blog">').replace('<a href="/cost">분야별 안내</a>', '<a href="/cost" aria-current="true">분야별 안내</a>')
     .replace('href="/#contact">30분 무료 미팅', 'href="#ask">30분 무료 미팅')
     .replace('<main class="blog-main">', '<main class="cost-main">')
     .replace(/<!-- app -->[\s\S]*?<!-- \/app -->/, () => `<!-- app -->\n${costMain(p, costs)}\n<!-- /app -->`)
-    .replace(/<!-- script -->[\s\S]*?<!-- \/script -->/, '<script type="module" src="/assets/js/cost.js"></script>');
+    .replace(/<!-- script -->[\s\S]*?<!-- \/script -->/, () => `${chatWidget}\n<script type="module" src="/assets/js/cost.js"></script>`);
   t = inject(t, 'jsonld', ld([
     { '@type': 'WebPage', '@id': `${url}#page`, url, name: title, description: p.desc, inLanguage: 'ko-KR', dateModified: p.updated, isPartOf: { '@id': `${SITE}/#website` }, about: { '@id': `${url}#service` }, primaryImageOfPage: { '@type': 'ImageObject', url: og, width: 1200, height: 630 } },
     { '@type': 'Service', '@id': `${url}#service`, name: p.title.replace(/ (구축|개발) 비용$/, ' $1'), description: p.desc, provider: { '@id': `${SITE}/#org` }, areaServed: 'KR', offers: p.offers.map(([name, man]) => ({ '@type': 'Offer', name, priceCurrency: 'KRW', price: man * 10000, url })) },
