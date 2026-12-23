@@ -2416,6 +2416,13 @@ export function renderAnalytics() {
   };
 
   return `
+    <div class="adm-card" id="chatUse">
+      <h3>챗봇을 쓴 방문자</h3>
+      <div class="desc">불러오는 중입니다.</div>
+    </div>
+
+    <p style="margin:6px 4px 14px;font-size:13px;color:var(--steel)">아래부터는 이 컴퓨터에 남은 대화로만 계산한 값입니다. 방문자의 대화는 서버에 저장하지 않으므로 들어 있지 않습니다.</p>
+
     <div class="adm-card">
       <h3>🧪 A/B 변형 비교
         <span style="font-size:12px;font-weight:400;color:var(--steel)">
@@ -2528,7 +2535,31 @@ export function renderAnalytics() {
     </div>
   `;
 }
+/** 진짜 방문자가 챗봇을 얼마나 쓰는지 (netlify/functions/chat-stat.js). 누구인지와 대화 내용은 모르고 숫자만 안다 */
+async function loadChatUse() {
+  const box = $('#chatUse');
+  if (!box) return;
+  let j = null, status = 0;
+  try { const r = await fetch('/api/chat-stat', { cache: 'no-store', headers: { Accept: 'application/json' } }); status = r.status; if (r.ok) j = await r.json(); } catch { /* 아래에서 안내 */ }
+  if (!box.isConnected) return;
+  if (!j?.days) {
+    box.querySelector('.desc').textContent = status === 401 ? '로그인 시간이 끝났습니다. 허브에서 다시 들어오시면 보입니다.' : '숫자를 불러오지 못했습니다. 잠시 뒤 이 메뉴를 다시 눌러 주세요.';
+    return;
+  }
+  const sum = (n, pick) => j.days.slice(0, n).reduce((a, d) => { const x = pick(d); return { open: a.open + x.open, ask: a.ask + x.ask, lead: a.lead + x.lead }; }, { open: 0, ask: 0, lead: 0 });
+  const row = (label, x, strong) => `<tr${strong ? ' style="font-weight:700"' : ''}><td>${label}</td><td>${x.open}</td><td>${x.ask}</td><td>${x.lead}</td></tr>`;
+  const head = (first) => `<thead><tr><th>${first}</th><th>연 사람</th><th>질문한 사람</th><th>연락처 남긴 사람</th></tr></thead>`;
+  const all = (d) => d, used = j.days.filter((d) => d.open || d.ask || d.lead).slice(0, 14), day = (s) => { const [, m, d] = s.split('-'); return `${+m}월 ${+d}일`; };
+  box.innerHTML = `
+    <h3>챗봇을 쓴 방문자</h3>
+    <div class="desc">하루에 한 사람당 한 번만 셉니다. 다음 날 다시 오면 다시 셉니다. 누구인지와 대화 내용은 저장하지 않습니다. 2026년 12월 24일부터 세기 시작했습니다.</div>
+    <table class="adm-table" style="max-width:560px">${head('기간')}<tbody>${row('오늘', sum(1, all), true)}${row('최근 7일', sum(7, all))}${row('최근 30일', sum(30, all))}${row('30일 중 광고로 온 사람', sum(30, (d) => d.ad))}</tbody></table>
+    <table class="adm-table" style="max-width:560px;margin-top:18px">${head('챗봇 말투 (30일)')}<tbody>${row('친근한 말투 (A)', sum(30, (d) => d.A))}${row('격식 있는 말투 (B)', sum(30, (d) => d.B))}</tbody></table>
+    ${used.length ? `<table class="adm-table" style="max-width:560px;margin-top:18px">${head('날짜')}<tbody>${used.map((d) => row(day(d.d), d)).join('')}</tbody></table>` : '<div class="desc" style="margin-top:14px">아직 챗봇을 연 방문자가 없습니다.</div>'}`;
+}
+
 export function mountAnalytics() {
+  loadChatUse();
   // 하위 네비게이션 처리 (FAQ 링크 등)
   $$('[data-nav]').forEach((a) => {
     a.addEventListener('click', (e) => {

@@ -247,11 +247,31 @@ const said = (v) => {
   return !!s && (w.includes(s) || (d.length >= 7 && w.replace(/\D/g, '').includes(d)));
 };
 const contactKey = (c) => (/@/.test(c) ? c.toLowerCase() : c.replace(/\D/g, ''));
+/* 챗봇을 몇 명이 쓰는지 — 연 사람(open), 질문한 사람(ask), 연락처를 남긴 사람(lead).
+   하루에 한 브라우저당 단계마다 한 번만 센다. 숫자만 보내고 대화 내용이나 누구인지는 보내지 않는다 (netlify/functions/chat-stat.js).
+   방문 측정(visit.js)과 같은 분은 세지 않는다: 미리보기·개발 화면, 운영자, «추적 안 함»을 켠 분. 자동 점검 도구도 뺀다 */
+const USE_STEPS = ['open', 'ask', 'lead'];
+function countUse(step) {
+  if (location.hostname !== 'siax.tbfa.co.kr' || navigator.webdriver || store.auth.get()?.email) return;
+  if (!navigator.cookieEnabled || navigator.globalPrivacyControl || navigator.doNotTrack === '1') return;
+  const KEY = 'hamkkework.chatUse', day = new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 10);
+  // 자정을 넘겨 이어 쓰는 분도 그날의 «연 사람»에 들어가게 앞 단계까지 함께 센다
+  for (const s of USE_STEPS.slice(0, USE_STEPS.indexOf(step) + 1)) {
+    try {
+      const old = JSON.parse(localStorage.getItem(KEY) || '{}'), cur = old.day === day ? old : { day };
+      if (cur[s]) continue;
+      localStorage.setItem(KEY, JSON.stringify({ ...cur, [s]: 1 }));
+    } catch { return; } // 표시를 남길 수 없으면 같은 사람을 여러 번 세게 되므로 아예 세지 않는다
+    let ad = 0; try { ad = sessionStorage.getItem('hamkkework.ad') ? 1 : 0; } catch { /* 없음 */ }
+    fetch('/api/chat-stat', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ s, v: variant, ad }) }).catch(() => {});
+  }
+}
+
 async function deliverLead(lead) {
   if (store.auth.get()?.email) return true; // 운영자가 어드민에서 직접 넣는 기록은 알림을 보내지 않는다
   deliverTries++;
   const done = await deliver(lead);
-  if (done) [lead.email, lead.phone].filter(Boolean).forEach((c) => delivered.add(contactKey(String(c))));
+  if (done) { [lead.email, lead.phone].filter(Boolean).forEach((c) => delivered.add(contactKey(String(c)))); countUse('lead'); }
   return done;
 }
 /** once: 대화에서 자동으로 뽑아낸 연락처는 아직 전달하지 않은 것만 보낸다 (다음 말마다 다시 보내지 않게) */
@@ -1130,6 +1150,7 @@ async function send(question) {
 
   conversation.push({ role: 'user', text: q, at: utils.nowIso() });
   bubble(q, 'user');
+  countUse('ask');
 
   if (suggestionsEl) suggestionsEl.style.display = 'none';
 
@@ -1378,6 +1399,7 @@ function openPanel() {
   panel.classList.add('open');
   fab.style.display = 'none';
   isOpen = true;
+  countUse('open');
   if (body.children.length === 0) {
     const auth = store.auth.get();
     const isAdmin = !!(auth && auth.email);

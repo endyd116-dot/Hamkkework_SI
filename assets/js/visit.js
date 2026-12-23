@@ -11,6 +11,9 @@
   if (!navigator.cookieEnabled || navigator.globalPrivacyControl || navigator.doNotTrack === '1') return; // 거부 의사를 존중한다
   try { if (localStorage.getItem('hamkkework.auth')) return; } catch { return; } // 운영자로 로그인한 브라우저는 뺀다
 
+  // 광고(utm_medium=cpc)로 들어왔다는 표시. 이 탭에만 남고, 챗봇을 쓴 사람 중 광고로 온 사람을 세는 데 쓴다 (chatbot.js countUse)
+  try { if (/[?&]utm_medium=cpc(?:&|$)/.test(location.search)) sessionStorage.setItem('hamkkework.ad', '1'); } catch { /* 저장이 막힌 브라우저 */ }
+
   const rand = () => Math.random().toString(36).slice(2, 10);
   const id = document.cookie.match(/(?:^|;)\s*am_anon=([^;]+)/)?.[1] || `a${rand()}${rand()}`;
   document.cookie = `am_anon=${id};max-age=31536000;path=/;SameSite=Lax;Secure`;
