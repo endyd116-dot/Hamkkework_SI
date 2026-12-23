@@ -221,7 +221,7 @@ ${md(p.content)}
    분야별 구축 비용 — blog.html 의 머리·메뉴·바닥글을 그대로 쓴다
    ============================================================ */
 for (const p of costs) {
-  const url = `${SITE}/cost/${p.slug}`, title = `${p.title}, ${p.titleTail} | 함께워크 AX`, og = abs(`assets/images/og-cost-${p.slug}.jpg`);
+  const url = `${SITE}/cost/${p.slug}`, title = `${p.title}, ${p.titleTail} | 함께워크 AX`, og = abs(`assets/images/og-cost-${p.slug}-m.jpg`); // 12/23 금액 없는 공유 이미지(이미지 폴더는 1년 고정 캐시라 새 이름)
   let t = read('blog.html')
     .replace(/<title>[\s\S]*?<\/title>/, `<title>${esc(title)}</title>`)
     .replace(/(<meta name="description" content=")[^"]*/, `$1${esc(p.desc)}`)

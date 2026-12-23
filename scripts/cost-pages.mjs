@@ -36,7 +36,7 @@ export const costPages = (rate) => {
       desc: '협회와 비영리 단체의 회원·후원 관리, 홈페이지, 문자 발송을 묶은 기본형은 구축비 3,900만 원, 월 39만 원입니다. 3년 총비용과 구독형 회원관리 프로그램이 나은 경우도 정리했습니다.',
       h1: '회원·후원관리 시스템,<br>구축 비용은 얼마일까요?',
       num: '3,900', unit: '만 원부터',
-      lead: '협회와 비영리 단체가 회원, 후원, 발송, 홈페이지를 한 시스템으로 묶는 기본형의 구축비입니다. 월 운영비는 39만 원부터이고, 부가세 별도, 최소 약정은 12개월입니다.',
+      lead: '협회와 비영리 단체가 회원, 후원, 발송, 홈페이지를 한 시스템으로 묶습니다. 금액은 단체 규모와 쓰는 기능에 따라 달라서, 30분 무료 첫 미팅에서 범위를 같이 정한 뒤 견적서를 드립니다. 세 가지 구성의 금액은 아래에 있습니다.',
       ask: '우리 단체에 맞는 범위부터<br>30분 첫 미팅에서 같이 정합니다.',
       askLead: '지금 쓰는 엑셀과 업무 흐름을 함께 보는 진단은 무료입니다. 30분 첫 미팅에서 꼭 필요한 범위와 일정을 같이 정합니다.',
       placeholder: '예: 정기 후원자 300명, 엑셀과 효성 CMS로 관리 중입니다.',
@@ -119,7 +119,7 @@ ${[
       desc: `검사 기록과 부적합 관리부터 시작하면 약 ${won(q[0].total)}, LOT 추적과 ERP 연동까지는 약 ${won(q[1].total)}입니다. 금액을 가르는 항목과 정부 지원, 기성 제품이 나은 경우를 정리했습니다.`,
       h1: '품질관리 시스템(QMS),<br>개발 비용은 얼마일까요?',
       num: n(q[0].total), unit: '만 원에서 시작',
-      lead: '한 공장에서 검사 기록과 부적합 관리부터 시작하는 예시 견적입니다. LOT 추적, ERP 연동, 여러 공장 통합으로 갈수록 금액이 커집니다. 부가세 별도입니다.',
+      lead: '한 공장의 검사 기록과 부적합 관리부터 시작해 LOT 추적, ERP 연동, 여러 공장 통합까지 넓힐 수 있습니다. 금액은 범위에 따라 크게 달라서, 30분 무료 첫 미팅에서 범위를 같이 정한 뒤 견적서를 드립니다. 규모별 예시는 아래에 있습니다.',
       ask: '우리 공장에 맞는 범위부터<br>30분 첫 미팅에서 같이 정합니다.',
       askLead: '지금 쓰는 검사 양식만 보여 주셔도 됩니다. 꼭 필요한 화면과 기능을 나눠 30분 첫 미팅에서 범위와 일정을 같이 정합니다.',
       placeholder: '예: 식품 공장 1곳, 종이 검사일지를 태블릿으로 바꾸고 싶습니다.',
@@ -175,7 +175,7 @@ ${list(['LOT 단위 품질 지표와 이력 추적', '시정조치(CAPA) 절차 
       desc: `예약과 지출 정리부터 시작하면 약 ${won(r[0].total)}, 여러 건물과 직원 운영은 약 ${won(r[1].total)}입니다. 2개월 만에 구축한 사례와 월 구독형 프로그램이 나은 경우를 함께 정리했습니다.`,
       h1: '임대·숙소 통합관리 프로그램,<br>개발 비용은 얼마일까요?',
       num: n(r[0].total), unit: '만 원에서 시작',
-      lead: '숙소 몇 곳의 예약과 지출을 한곳에 모으는 예시 견적입니다. 건물과 직원이 늘고 AI 가격 추천을 더할수록 금액이 커집니다. 부가세 별도입니다.',
+      lead: '숙소 몇 곳의 예약과 지출을 한곳에 모으는 것부터, 건물과 직원이 늘면 AI 가격 추천까지 더할 수 있습니다. 금액은 범위에 따라 달라서, 30분 무료 첫 미팅에서 범위를 같이 정한 뒤 견적서를 드립니다. 규모별 예시는 아래에 있습니다.',
       ask: '우리 숙소에 맞는 범위부터<br>30분 첫 미팅에서 같이 정합니다.',
       askLead: '지금 쓰는 엑셀이나 구글 시트만 보여 주셔도 됩니다. 꼭 필요한 화면과 기능을 나눠 30분 첫 미팅에서 범위와 일정을 같이 정합니다.',
       placeholder: '예: 단기임대 12실, 예약은 여러 플랫폼, 정산은 엑셀로 합니다.',
@@ -222,9 +222,8 @@ export function costMain(p, all) {
     <div>
       <p class="crumb"><a href="/">함께워크 AX</a><span><a href="/cost">분야별 비용</a></span></p>
       <h1>${p.h1}</h1>
-      <p class="from"><span class="num">${p.num}</span>${p.unit}</p>
       <p class="lead">${p.lead}</p>
-      <p class="acts"><a class="btn" href="#ask">30분 무료 첫 미팅</a><a class="tlink" href="#price">금액 자세히 보기</a></p>
+      <p class="acts"><a class="btn" href="#ask">30분 무료 첫 미팅</a><a class="tlink" href="#price">규모별 예시 보기</a></p>
     </div>
     <figure><img src="/assets/images/covers/${p.cover}.webp" srcset="/assets/images/covers/${p.cover}-sm.webp 720w, /assets/images/covers/${p.cover}.webp 1600w" sizes="(max-width: 860px) 100vw, 50vw" alt="" width="1600" height="1200" fetchpriority="high"></figure>
   </header>
@@ -246,7 +245,7 @@ ${sect('자주 묻는 질문', p.faqs.map(faqItem).join('\n'), 'faq')}
     </form>
   </section>
   <nav class="more" aria-label="다른 분야 구축 비용"><h2>다른 분야의 비용</h2>
-${all.filter((x) => x.slug !== p.slug).map((x) => `    <a href="/cost/${x.slug}"><img src="/assets/images/covers/${x.cover}-sm.webp" alt="" width="720" height="540" loading="lazy" decoding="async"><b>${x.nav}</b><span>${x.num}${x.unit}</span></a>`).join('\n')}
+${all.filter((x) => x.slug !== p.slug).map((x) => `    <a href="/cost/${x.slug}"><img src="/assets/images/covers/${x.cover}-sm.webp" alt="" width="720" height="540" loading="lazy" decoding="async"><b>${x.nav}</b></a>`).join('\n')}
   </nav>
 </article>`;
 }
@@ -257,7 +256,7 @@ export const hubMain = (all) => `<article class="cost hub">
     <h1>분야별 개발 비용</h1>
     <p class="lead">만들려는 것과 가까운 분야를 고르시면 규모별 예시 견적, 금액을 가르는 항목, 만들지 않아도 되는 경우를 보실 수 있습니다.</p></header>
   <nav class="more" aria-label="분야별 개발 비용">
-${all.map((x) => `    <a href="/cost/${x.slug}"><img src="/assets/images/covers/${x.cover}-sm.webp" alt="" width="720" height="540" decoding="async"><b>${x.nav}</b><span>${x.num}${x.unit}</span></a>`).join('\n')}
+${all.map((x) => `    <a href="/cost/${x.slug}"><img src="/assets/images/covers/${x.cover}-sm.webp" alt="" width="720" height="540" decoding="async"><b>${x.nav}</b></a>`).join('\n')}
     <a class="calc" href="/#contact"><b>30분 무료 첫 미팅</b><span>무엇이 필요한지 모르셔도 됩니다</span></a>
   </nav>
 </article>`;
