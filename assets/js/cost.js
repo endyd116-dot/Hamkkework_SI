@@ -1,5 +1,5 @@
 /**
- * 구축 비용 페이지의 견적 요청 폼. 내용은 scripts/cost-pages.mjs 가 만든다.
+ * 구축 비용 페이지의 첫 미팅 신청 폼. 내용은 scripts/cost-pages.mjs 가 만든다.
  * 실제로 전달됐을 때만 «받았습니다»라고 말한다 (deliver.js 참고).
  */
 import { deliver } from './deliver.js';
@@ -20,10 +20,10 @@ form.addEventListener('submit', async (e) => {
     type: form.dataset.topic, message: d.message, source: 'cost-page', agreed: true,
   });
   if (ok) {
-    form.innerHTML = '<div class="done" role="status" tabindex="-1"><h3>요청을 받았습니다.</h3><p>24시간 안에 회신드리겠습니다. 급하시면 010-2807-5242로 전화 주세요.</p></div>';
+    form.innerHTML = '<div class="done" role="status" tabindex="-1"><h3>첫 미팅 신청을 받았습니다.</h3><p>24시간 안에 연락드려 미팅 시간을 잡겠습니다. 급하시면 010-2807-5242로 전화 주세요.</p></div>';
     form.firstElementChild.focus();
   } else {
-    btn.disabled = false; btn.textContent = '견적 요청 보내기';
+    btn.disabled = false; btn.textContent = '첫 미팅 신청하기';
     say('지금 전송되지 않았습니다. 010-2807-5242로 전화 주시면 바로 도와드리겠습니다.', true);
   }
 });

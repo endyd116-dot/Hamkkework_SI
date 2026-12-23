@@ -213,12 +213,18 @@ const leadForm = $('#leadForm'), lfSubmit = $('#lfSubmit');
 $('.chat-privacy a')?.addEventListener('click', () => { $('#chatbotClose')?.click(); $('#privacy details').open = true; });
 leadForm?.addEventListener('submit', async (e) => {
   e.preventDefault();
+  const data = Object.fromEntries(new FormData(leadForm).entries());
+  // 첫 연락의 문턱을 낮춘다 — 이메일이나 연락처 중 하나만 있으면 받는다 (서버 send-lead 도 같은 기준)
+  if (!data.email?.trim() && !data.phone?.trim()) {
+    window.showToast('이메일이나 연락처 중 하나를 적어 주세요.', 'warning');
+    $('#lf_phone')?.focus();
+    return;
+  }
   lfSubmit.disabled = true;
   lfSubmit.textContent = '보내는 중…';
-
-  const data = Object.fromEntries(new FormData(leadForm).entries());
-  let quote = null;
-  try { quote = data.quote ? JSON.parse(data.quote) : null; } catch {}
+  // 편한 미팅 시간은 따로 칸을 만들지 않고 설명 끝에 붙인다 (서버·메일·관리자 화면을 그대로 쓴다)
+  const meet = data.meet?.trim();
+  const message = [data.message?.trim(), meet && `편한 미팅 시간: ${meet}`].filter(Boolean).join('\n\n');
 
   // 1. 어드민 저장소에 먼저 남긴다
   const lead = store.leads.add({
@@ -228,8 +234,7 @@ leadForm?.addEventListener('submit', async (e) => {
     phone: data.phone,
     type: data.type,
     budget: data.budget,
-    message: data.message,
-    quote,
+    message,
     status: 'new',
     source: 'website',
     agreed: true, // 필수 동의를 눌러야 제출된다
@@ -242,15 +247,15 @@ leadForm?.addEventListener('submit', async (e) => {
   const serverOk = await deliver(lead);
 
   lfSubmit.disabled = false;
-  lfSubmit.textContent = '상담 요청 보내기';
+  lfSubmit.textContent = '첫 미팅 신청하기';
 
   if (serverOk) {
-    window.showToast('상담 요청을 받았습니다. 24시간 안에 회신드릴게요.', 'success');
+    window.showToast('첫 미팅 신청을 받았습니다. 24시간 안에 연락드려 시간을 잡겠습니다.', 'success');
     leadForm.reset();
   } else {
     window.showToast('지금 바로 전송되지 않아 메일로 이어서 보내 드릴게요.', 'warning');
-    const subj = `[함께워크 AX 상담요청] ${data.name} / ${data.type}`;
-    const body = `이름: ${data.name}\n회사: ${data.company}\n이메일: ${data.email}\n연락처: ${data.phone}\n\n필요한 일: ${data.type}\n예상 예산: ${data.budget}\n\n설명:\n${data.message}\n\n견적: ${data.quote || '(없음)'}\n\n— 함께워크 AX 메인페이지`;
+    const subj = `[함께워크 AX 첫 미팅 신청] ${data.name} / ${data.type}`;
+    const body = `이름: ${data.name}\n회사: ${data.company}\n이메일: ${data.email}\n연락처: ${data.phone}\n\n필요한 일: ${data.type}\n예상 예산: ${data.budget}\n\n설명:\n${message}\n\n— 함께워크 AX 메인페이지`;
     setTimeout(() => {
       window.location.href = `mailto:endy0718@naver.com?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(body)}`;
     }, 800);

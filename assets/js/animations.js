@@ -312,7 +312,7 @@ addEventListener('touchend', () => ocean?.pointerLeave(), { passive: true });
    상단 바 · 메뉴 · 구간 이동 · 자동 감상
    ============================================================ */
 const nav = $('#nav'), menu = $('#menu'), menuBtn = $('#menuBtn'), gauge = $('#dotNav');
-const PLACES = [['hero', '처음'], ['cases', '레퍼런스'], ['platform', 'AI 플랫폼'], ['pain', '시장의 문제'], ['promise', '우리의 약속'], ['why', '왜 우리'], ['who', '이런 분들에게'], ['pricing', '견적 계산'], ['process', '프로세스'], ['team', '팀'], ['faq', '질문'], ['contact', '상담']];
+const PLACES = [['hero', '처음'], ['cases', '레퍼런스'], ['platform', 'AI 플랫폼'], ['pain', '시장의 문제'], ['promise', '우리의 약속'], ['why', '왜 우리'], ['who', '이런 분들에게'], ['process', '프로세스'], ['team', '팀'], ['faq', '질문'], ['contact', '첫 미팅']];
 let marks = [], tone = '', lastDir = 0, active = '';
 function buildGauge() {
   gauge.innerHTML = PLACES.map(([id, label], i) => `<button type="button" data-target="${id}" style="--at:${i / (PLACES.length - 1)}"><span>${label}</span></button>`).join('') + '<i class="gauge-now" aria-hidden="true"></i>';

@@ -6,7 +6,7 @@
  */
 
 const NS = 'hamkkework';
-const VERSION = 4;
+const VERSION = 5;
 
 /* ============================================================
    기본 개발 수준 4단계 (가중치)
@@ -446,6 +446,30 @@ function updateTerms() {
 }
 
 /* ============================================================
+   v5 (2026-12-23 PM 결정): 금액보다 첫 미팅 — 메인에서 견적 계산기를 뺐다
+   챗봇 인사말과 자동 답변 중 «기본값 그대로인 것»만 바꾼다. 직접 고친 문구는 그대로 둔다.
+   ============================================================ */
+const OLD_GREETING = '안녕하세요! 함께워크 AX AI 상담입니다. 가격·레퍼런스·AI 도입 등 무엇이든 물어보세요.';
+const GREETING = '안녕하세요! 함께워크 AX AI 상담입니다. 레퍼런스·AI 도입·첫 미팅 등 무엇이든 물어보세요.';
+const OLD_INTENT_ANSWERS = [
+  '견적은 페이지·기능·외부연동·AI 라인을 분리해 산정합니다. 메인의 [Pricing] 섹션에서 슬라이드로 규모를 조정하시면 실시간 예상 견적을 확인하실 수 있어요. 평균 시세는 대기업 SI의 50~60% 수준입니다.',
+  '단순 LLM 호출(+200만), RAG 구축(+1,200만), AI 에이전트(+1,800만), 자체 모델 파인튜닝(+2,500만) 4단계로 분리해 견적을 드립니다. 단순 챗봇이 아니라 시스템 내부에서 자동 분류·자동 등록·인사이트 리포트까지 직접 수행하는 "에이전트" 단계까지 가능합니다.',
+];
+function meetingFirst(seed) {
+  const cfg = read(KEYS.chatConfig);
+  if (!cfg) return;
+  const fresh = new Map((seed.chat_intents || []).map((x) => [(x.patterns || []).join(','), x]));
+  const next = { ...cfg, greeting: cfg.greeting === OLD_GREETING ? GREETING : cfg.greeting };
+  if (Array.isArray(cfg.intents)) {
+    next.intents = cfg.intents.map((x) => {
+      const f = fresh.get((x.patterns || []).join(','));
+      return f && OLD_INTENT_ANSWERS.includes(x.answer) ? { ...x, answer: f.answer, links: f.links } : x;
+    });
+  }
+  if (JSON.stringify(next) !== JSON.stringify(cfg)) write(KEYS.chatConfig, next);
+}
+
+/* ============================================================
    Seed loader — runs once
    ============================================================ */
 export async function ensureSeed() {
@@ -495,6 +519,7 @@ export async function ensureSeed() {
     }
     renameBrand();
     updateTerms();
+    meetingFirst(seed);
     if (!read(KEYS.posts)) write(KEYS.posts, seed.blog_posts || []);
     {
       const existingPricing = read(KEYS.pricing);
@@ -508,7 +533,7 @@ export async function ensureSeed() {
     }
     if (!read(KEYS.chatConfig)) {
       write(KEYS.chatConfig, {
-        greeting: '안녕하세요! 함께워크 AX AI 상담입니다. 가격·레퍼런스·AI 도입 등 무엇이든 물어보세요.',
+        greeting: GREETING,
         intents: seed.chat_intents || [],
         fallback: 'AI 응답이 잠시 어려운 상태예요. 잠시 후 다시 질문해주시거나, 페이지 하단 [상담 요청]을 남겨주시면 박두용 PM이 직접 연락드립니다.',
         systemPromptExtra: '',

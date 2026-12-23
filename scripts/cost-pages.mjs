@@ -37,8 +37,8 @@ export const costPages = (rate) => {
       h1: '회원·후원관리 시스템,<br>구축 비용은 얼마일까요?',
       num: '3,900', unit: '만 원부터',
       lead: '협회와 비영리 단체가 회원, 후원, 발송, 홈페이지를 한 시스템으로 묶는 기본형의 구축비입니다. 월 운영비는 39만 원부터이고, 부가세 별도, 최소 약정은 12개월입니다.',
-      ask: '우리 단체는 얼마가 들지<br>항목별로 뽑아 드립니다.',
-      askLead: '지금 쓰는 엑셀과 업무 흐름을 함께 보는 진단은 무료입니다. 꼭 필요한 범위만 골라 금액과 일정을 정리해 드립니다.',
+      ask: '우리 단체에 맞는 범위부터<br>30분 첫 미팅에서 같이 정합니다.',
+      askLead: '지금 쓰는 엑셀과 업무 흐름을 함께 보는 진단은 무료입니다. 30분 첫 미팅에서 꼭 필요한 범위와 일정을 같이 정합니다.',
       placeholder: '예: 정기 후원자 300명, 엑셀과 효성 CMS로 관리 중입니다.',
       facts: '기본형 구축비 3,900만 원·월 39만 원, 표준형 7,900만 원·월 99만 원, 전문형 1억 9,000만 원부터·월 249만 원부터. 부가세 별도, 최소 약정 12개월',
       offers: [['기본형', 3900], ['표준형', 7900], ['전문형', 19000]],
@@ -120,8 +120,8 @@ ${[
       h1: '품질관리 시스템(QMS),<br>개발 비용은 얼마일까요?',
       num: n(q[0].total), unit: '만 원에서 시작',
       lead: '한 공장에서 검사 기록과 부적합 관리부터 시작하는 예시 견적입니다. LOT 추적, ERP 연동, 여러 공장 통합으로 갈수록 금액이 커집니다. 부가세 별도입니다.',
-      ask: '우리 공장은 얼마가 들지<br>항목별로 뽑아 드립니다.',
-      askLead: '지금 쓰는 검사 양식만 보여 주셔도 됩니다. 꼭 필요한 화면과 기능을 나눠 금액과 일정을 정리해 드립니다.',
+      ask: '우리 공장에 맞는 범위부터<br>30분 첫 미팅에서 같이 정합니다.',
+      askLead: '지금 쓰는 검사 양식만 보여 주셔도 됩니다. 꼭 필요한 화면과 기능을 나눠 30분 첫 미팅에서 범위와 일정을 같이 정합니다.',
       placeholder: '예: 식품 공장 1곳, 종이 검사일지를 태블릿으로 바꾸고 싶습니다.',
       facts: `공개 단가로 계산한 예시 견적. 한 공장에서 시작 ${won(q[0].total)}, LOT 추적과 ERP 연동 ${won(q[1].total)}, 여러 공장 통합 ${won(q[2].total)}. 부가세 별도, ±${rate.range_ratio * 100}%`,
       offers: qms.map((s, i) => [s.name, q[i].total]),
@@ -155,7 +155,7 @@ ${list(['LOT 단위 품질 지표와 이력 추적', '시정조치(CAPA) 절차 
         sect('스마트공장 지원사업으로 만들 수 있나요?', `<p>중소벤처기업부의 스마트공장 구축지원사업이 대표적입니다. 2027년 사업은 <b>2026년 12월 7일부터 2027년 1월 6일까지</b> 신청을 받습니다. 총 2,696억 원으로 1,021개사를 지원하고, 사업에 따라 한도는 최대 2억 원에서 12억 원입니다.</p>
 <p>지원금은 공장을 운영하는 중소·중견 제조기업이 신청하고, 시스템은 <a href="https://www.smart-factory.kr/usr/np/nm/ma/noticeMatterDetail?bbsCd=00000002&amp;bbsSn=1077&amp;bizClsfCd=SE010001" target="_blank" rel="noopener">공급기업 POOL</a>에 등록된 업체와 함께 만들어야 합니다. 품질관리 시스템이 지원 범위에 드는지는 분야마다 다릅니다. 저희와 진행하실 때 지원금을 쓸 수 있는지는 상담에서 먼저 확인해 드립니다.</p>
 <p class="fine">출처: <a href="https://eiec.kdi.re.kr/policy/materialView.do?num=289980" target="_blank" rel="noopener">중소벤처기업부 보도자료(2026년 11월 24일, KDI 경제정보센터)</a></p>`),
-        sect('이렇게 진행합니다', buildSteps('검사 양식과 업무 흐름을 보고 항목별 견적을 드립니다.')),
+        sect('이렇게 진행합니다', buildSteps('검사 양식과 업무 흐름을 보고 범위를 같이 정하고, 그 뒤 항목별 견적서를 드립니다.')),
       ],
       faqs: [
         { q: '엑셀로 쌓아 둔 검사 기록도 옮길 수 있나요?', a: '네. 지금 파일의 구조를 보고 시험 환경에 먼저 옮겨 확인한 뒤 실제 시스템으로 옮깁니다. 이관 결과는 확인서로 남깁니다.' },
@@ -176,8 +176,8 @@ ${list(['LOT 단위 품질 지표와 이력 추적', '시정조치(CAPA) 절차 
       h1: '임대·숙소 통합관리 프로그램,<br>개발 비용은 얼마일까요?',
       num: n(r[0].total), unit: '만 원에서 시작',
       lead: '숙소 몇 곳의 예약과 지출을 한곳에 모으는 예시 견적입니다. 건물과 직원이 늘고 AI 가격 추천을 더할수록 금액이 커집니다. 부가세 별도입니다.',
-      ask: '우리 숙소는 얼마가 들지<br>항목별로 뽑아 드립니다.',
-      askLead: '지금 쓰는 엑셀이나 구글 시트만 보여 주셔도 됩니다. 꼭 필요한 화면과 기능을 나눠 금액과 일정을 정리해 드립니다.',
+      ask: '우리 숙소에 맞는 범위부터<br>30분 첫 미팅에서 같이 정합니다.',
+      askLead: '지금 쓰는 엑셀이나 구글 시트만 보여 주셔도 됩니다. 꼭 필요한 화면과 기능을 나눠 30분 첫 미팅에서 범위와 일정을 같이 정합니다.',
       placeholder: '예: 단기임대 12실, 예약은 여러 플랫폼, 정산은 엑셀로 합니다.',
       facts: `공개 단가로 계산한 예시 견적. 예약과 지출 정리부터 ${won(r[0].total)}, 여러 건물과 직원 운영 ${won(r[1].total)}, AI 가격 추천까지 ${won(r[2].total)}. 부가세 별도, ±${rate.range_ratio * 100}%`,
       offers: rental.map((s, i) => [s.name, r[i].total]),
@@ -199,7 +199,7 @@ ${list(['LOT 단위 품질 지표와 이력 추적', '시정조치(CAPA) 절차 
 ${list(['예약 캘린더, 매물·매출·지출 관리', '숙소별 손익과 플랫폼별 매출 통계', '역할별 권한, 활동 기록, 백업과 복원', '예약률과 계절을 본 AI 가격 추천과 운영 요약', '구글 시트를 읽어 매물, 예약, 지출로 나눠 입력'])}
 <dl class="facts two"><div><dt>6개월 매출</dt><dd class="num">+37%</dd></div><div><dt>인건비</dt><dd class="num">−40%</dd></div></dl>
 <p class="fine">고객사가 6개월 동안 집계한 값입니다. 운영 방식에 따라 다르며 같은 결과를 보장하지 않습니다.</p>`),
-        sect('이렇게 진행합니다', buildSteps('지금 쓰는 파일과 업무 흐름을 보고 항목별 견적을 드립니다.')),
+        sect('이렇게 진행합니다', buildSteps('지금 쓰는 파일과 업무 흐름을 보고 범위를 같이 정하고, 그 뒤 항목별 견적서를 드립니다.')),
       ],
       faqs: [
         { q: '엑셀이나 구글 시트 자료를 옮길 수 있나요?', a: '네. HouseRentAms에는 구글 시트를 읽어 매물, 예약, 지출로 나눠 넣는 기능을 만들었습니다. 파일마다 구조가 달라 옮기기 전에 함께 확인합니다.' },
@@ -224,7 +224,7 @@ export function costMain(p, all) {
       <h1>${p.h1}</h1>
       <p class="from"><span class="num">${p.num}</span>${p.unit}</p>
       <p class="lead">${p.lead}</p>
-      <p class="acts"><a class="btn" href="#ask">무료로 견적 받기</a><a class="tlink" href="#price">금액 자세히 보기</a></p>
+      <p class="acts"><a class="btn" href="#ask">30분 무료 첫 미팅</a><a class="tlink" href="#price">금액 자세히 보기</a></p>
     </div>
     <figure><img src="/assets/images/covers/${p.cover}.webp" srcset="/assets/images/covers/${p.cover}-sm.webp 720w, /assets/images/covers/${p.cover}.webp 1600w" sizes="(max-width: 860px) 100vw, 50vw" alt="" width="1600" height="1200" fetchpriority="high"></figure>
   </header>
@@ -241,13 +241,12 @@ ${sect('자주 묻는 질문', p.faqs.map(faqItem).join('\n'), 'faq')}
       <div class="field"><label for="cf_contact">전화번호 또는 메일</label><input id="cf_contact" name="contact" required placeholder="010-0000-0000"></div>
       <div class="field"><label for="cf_msg">지금 상황 (선택)</label><textarea id="cf_msg" name="message" placeholder="${esc(p.placeholder)}"></textarea></div>
       ${privacyConsent()}
-      <button class="btn" type="submit">견적 요청 보내기</button>
+      <button class="btn" type="submit">첫 미팅 신청하기</button>
       <p class="form-note" id="cfMsg" role="status"></p>
     </form>
   </section>
   <nav class="more" aria-label="다른 분야 구축 비용"><h2>다른 분야의 비용</h2>
 ${all.filter((x) => x.slug !== p.slug).map((x) => `    <a href="/cost/${x.slug}"><img src="/assets/images/covers/${x.cover}-sm.webp" alt="" width="720" height="540" loading="lazy" decoding="async"><b>${x.nav}</b><span>${x.num}${x.unit}</span></a>`).join('\n')}
-    <a class="calc" href="/#pricing"><b>견적 계산기</b><span>화면과 기능을 골라 바로 계산하기</span></a>
   </nav>
 </article>`;
 }
@@ -259,8 +258,7 @@ export const hubMain = (all) => `<article class="cost hub">
     <p class="lead">만들려는 것과 가까운 분야를 고르시면 규모별 예시 견적, 금액을 가르는 항목, 만들지 않아도 되는 경우를 보실 수 있습니다.</p></header>
   <nav class="more" aria-label="분야별 개발 비용">
 ${all.map((x) => `    <a href="/cost/${x.slug}"><img src="/assets/images/covers/${x.cover}-sm.webp" alt="" width="720" height="540" decoding="async"><b>${x.nav}</b><span>${x.num}${x.unit}</span></a>`).join('\n')}
-    <a class="calc" href="/#pricing"><b>견적 계산기</b><span>화면과 기능을 골라 바로 계산하기</span></a>
-    <a class="calc" href="/#contact"><b>30분 무료 상담</b><span>무엇이 필요한지 모르셔도 됩니다</span></a>
+    <a class="calc" href="/#contact"><b>30분 무료 첫 미팅</b><span>무엇이 필요한지 모르셔도 됩니다</span></a>
   </nav>
 </article>`;
 
