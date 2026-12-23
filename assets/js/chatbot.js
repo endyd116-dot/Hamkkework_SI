@@ -239,9 +239,17 @@ function extractActions(text) {
    ============================================================ */
 const DELIVERY_FAILED = { ok: false, message: '지금 접수가 되지 않았어요. 전화 010-2807-5242 또는 메일 endy0718@naver.com으로 남겨 주시면 바로 연락드리겠습니다.' };
 const delivered = new Set(); // 이 대화에서 이미 전달한 연락처
+let deliverTries = 0; // 전달을 시도한 횟수(성공·실패 모두)
+const userTexts = () => conversation.filter((m) => m.role === 'user').map((m) => m.text);
+/** 손님이 실제로 한 말에 들어 있는 값인지. 들어 있으면 예시값처럼 보여도 진짜다 (예: 이름이 김민수인 손님) */
+const said = (v) => {
+  const s = String(v || '').trim(), d = s.replace(/\D/g, ''), w = userTexts().join('\n');
+  return !!s && (w.includes(s) || (d.length >= 7 && w.replace(/\D/g, '').includes(d)));
+};
 const contactKey = (c) => (/@/.test(c) ? c.toLowerCase() : c.replace(/\D/g, ''));
 async function deliverLead(lead) {
   if (store.auth.get()?.email) return true; // 운영자가 어드민에서 직접 넣는 기록은 알림을 보내지 않는다
+  deliverTries++;
   const done = await deliver(lead);
   if (done) [lead.email, lead.phone].filter(Boolean).forEach((c) => delivered.add(contactKey(String(c))));
   return done;
@@ -313,9 +321,9 @@ async function executeAction(action) {
       const fakeNames = [/^김민수$/, /^홍길동$/, /^고객님?$/i, /^<.*>$/];
       const fakeEmails = [/^a@b\.com$/i, /^test@/i, /^<.*>$/, /^이메일/i];
       const fakePhones = [/^010-?1234-?5678$/, /^<.*>$/, /^전화/];
-      const isFakeName = fakeNames.some((re) => re.test(String(data.name || '').trim()));
-      const isFakeEmail = data.email && fakeEmails.some((re) => re.test(String(data.email).trim()));
-      const isFakePhone = data.phone && fakePhones.some((re) => re.test(String(data.phone).trim()));
+      const isFakeName = !said(data.name) && fakeNames.some((re) => re.test(String(data.name || '').trim()));
+      const isFakeEmail = data.email && !said(data.email) && fakeEmails.some((re) => re.test(String(data.email).trim()));
+      const isFakePhone = data.phone && !said(data.phone) && fakePhones.some((re) => re.test(String(data.phone).trim()));
       if (!data.name || isFakeName || isFakeEmail || isFakePhone) {
         return {
           ok: false,
@@ -672,7 +680,7 @@ async function executeAction(action) {
         /^<.*>$/, // <사용자가 말한 이름> 같은 placeholder
         /^김민수$/, /^홍길동$/, /^a@b\.com$/i, /^test@/i, /^010-?1234-?5678$/, // 예시값
       ];
-      const isPlaceholder = (s) => placeholderPatterns.some((re) => re.test(String(s).trim()));
+      const isPlaceholder = (s) => !said(s) && placeholderPatterns.some((re) => re.test(String(s).trim()));
       if (isPlaceholder(data.name) || isPlaceholder(data.contact)) {
         return { ok: false, message: '실제 이름과 연락처가 필요해요. 다시 말씀해 주시겠어요?' };
       }
@@ -1006,43 +1014,48 @@ function extractContactInfo(text) {
   const emailMatch = t.match(/([A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,})/);
   const email = emailMatch ? emailMatch[1] : null;
 
-  // 이름 추출 — 우선순위 패턴
-  // 흔한 어절·문장끝 표현 제외 (이름으로 오해하지 않게)
-  const NAME_BLACKLIST = new Set([
-    '이거', '저거', '그거', '이거야', '저거야',
-    '내가', '제가', '저는', '나는', '우리',
-    '네요', '해요', '됩니다', '입니다', '있어요',
-    '안녕', '안녕하세요', '감사합니다', '고객님', '운영자',
-    '미용실', '예약', '시스템', '견적', '상담', '연락', '전화',
-  ]);
-  const isValidName = (n) => n && n.length >= 2 && n.length <= 5 && !NAME_BLACKLIST.has(n);
-
-  let name = null;
-  const namePatterns = [
-    /(?:^|\s)이름은\s*([가-힣]{2,5})/,
-    /(?:^|\s)저는\s*([가-힣]{2,5})\s*(?:이고|이에요|입니다|이야|예요|이라고|라고)/,
-    /(?:^|\s)제\s*이름은\s*([가-힣]{2,5})/,
-    /(?:^|\s)([가-힣]{2,5})\s*(?:입니다|이에요|예요|입니당)(?:\s|\.|,|$)/,
-    /(?:^|\s)([가-힣]{2,5})\s*(?:이라고|라고)\s*(?:해요|합니다|불러|불러주세요)/,
-    /(?:^|\s)([가-힣]{2,5})\s+01[016789](?:[-\s]?\d{3,4})[-\s]?\d{4}/,
-    /01[016789](?:[-\s]?\d{3,4})[-\s]?\d{4}\s+([가-힣]{2,5})(?:\s|$|[^가-힣])/,
-  ];
+  // 이름 — 연락처가 있는 줄을 먼저 보고, 없으면 최근 말부터 본다
+  const NOT_NAME = new Set(['이거', '저거', '그거', '내가', '제가', '저는', '나는', '우리', '네요', '해요', '됩니다', '입니다', '있어요', '이요', '안녕', '안녕하세요', '감사합니다', '고객님', '운영자',
+    '미용실', '예약', '시스템', '견적', '상담', '전화', '문자', '여기', '문의', '정도', '오늘', '내일', '모레', '오전', '오후', '아침', '점심', '저녁', '평일', '주말', '다음', '이번', '지금', '빨리', '급히', '바로', '일단', '그럼', '혹시']);
+  const NOT_NAME_PART = /번호|연락|핸드폰|휴대폰|메일|부탁|주세요|이쪽|으로|얼마|비용|가격|궁금|대표|사장|직원|담당|팀장|회사|업체|단체|협회|법인|가게|매장|펜션|식당|카페|병원|학원|쇼핑몰|홈페이지|요일|(?:요|니다|까|죠)$/; // 끝의 넷은 «가능해요»처럼 말끝
+  const isValidName = (n) => n && n.length >= 2 && n.length <= 5 && !NOT_NAME.has(n) && !NOT_NAME_PART.test(n);
   // 한국어 조사 후처리 — '박두용이고'/'박두용이야'/'박두용이에요' → '박두용'
   const stripJosa = (s) => s.replace(/(?:이고|이에요|입니다|입니당|이야|이라고|라고|이가|이를|에게|한테)$/, '');
-  for (const re of namePatterns) {
-    const m = t.match(re);
-    if (!m) continue;
-    const stripped = stripJosa(m[1]);
-    if (isValidName(stripped)) { name = stripped; break; }
+  const TITLE = '(?:대표|사장|과장|대리|부장|차장|이사|실장|원장|팀장|매니저|주임|사원)?(?:님)?(?:입니다|이에요|예요|이고요?)?', TEL = '01[016789](?:[-\\s]?\\d{3,4})[-\\s]?\\d{4}';
+  const namePatterns = [
+    /(?:^|\s)(?:제\s*)?(?:이름은|성함은)\s*([가-힣]{2,5})/g,
+    /(?:^|\s)저는\s*([가-힣]{2,5})\s*(?:이고|이에요|입니다|이야|예요|이라고|라고)/g,
+    new RegExp(`(?:^|\\s)([가-힣]{2,4})\\s*${TITLE}\\s*[,/·:]?\\s*${TEL}`, 'g'),
+    new RegExp(`${TEL}\\s*[,/·]?\\s*([가-힣]{2,4})(?=\\s|$|[^가-힣])`, 'g'),
+    /(?:^|\s)([가-힣]{2,5})\s*(?:이라고|라고)\s*(?:해요|합니다|불러|불러주세요)/g,
+    /(?:^|\s)([가-힣]{2,5})\s*(?:입니다|이에요|예요|입니당)(?=\s|\.|,|!|$)/g,
+  ];
+  const rows = text.split('\n').reverse(), hasContact = (r) => new RegExp(TEL).test(r) || /@/.test(r);
+  let name = null;
+  for (const r of [...rows.filter(hasContact), ...rows.filter((x) => !hasContact(x))]) {
+    for (const re of namePatterns) for (const m of r.matchAll(re)) { const n = stripJosa(m[1]); if (!name && isValidName(n)) name = n; }
+    if (name) break;
   }
 
-  // 시간 표현 (preferredTime용) — "내일 오후 4시", "4시", "오전 10시 30분" 등
-  const timeRe = /((?:오늘|내일|모레)?\s*(?:오전|오후|아침|점심|저녁|밤)?\s*\d{1,2}\s*시(?:\s*\d{1,2}\s*분)?)/;
-  const timeMatch = text.match(timeRe);
-  const time = timeMatch ? timeMatch[1].replace(/\s+/g, ' ').trim() : null;
-
-  return { name, phone, email, time };
+  return { name, phone, email, time: pickTime(text), need: pickNeed(text) };
 }
+
+/** 희망 시간 — «내일 오후 4시»뿐 아니라 «내일 오전», «다음 주 화요일 오후», «평일 저녁»도. 연락·미팅 이야기가 있는 문장에서만 찾는다 */
+function pickTime(text) {
+  const DAY = '(?:(?:이번|다음|다다음)\\s*주(?:\\s*(?:초|말))?|오늘|내일|모레|글피|주말|평일|\\d{1,2}\\s*월\\s*\\d{1,2}\\s*일|\\d{1,2}\\s*일(?!\\s*(?:안|이내|내|동안|간|정도|후|뒤|만|차)))';
+  const WD = '[월화수목금토일]요일', PART = '(?:오전|오후|아침|점심(?:시간)?|저녁|밤)(?:\\s*중(?=에|으|\\s|$))?', HOUR = '\\d{1,2}\\s*시(?!간|스)(?:\\s*(?:반|\\d{1,2}\\s*분))?';
+  const HOURS = `${HOUR}(?:\\s*[~-]\\s*${HOUR})?(?:\\s*(?:이후|이전|쯤|경|까지|부터))?`, P = '(?:\\s*(?:은|엔|에|,))?\\s*';
+  const one = new RegExp(`(?:${DAY}${P})?(?:${WD}${P})?(?:${PART}${P})?(?:${HOURS})?`, 'g'), real = new RegExp(`${DAY}|${WD}|${PART}|${HOUR}`);
+  const find = (s) => [...s.matchAll(one)].map((m) => m[0].trim().replace(/(?:은|엔|에|,)$/, '').replace(/\s+/g, ' ').trim()).filter((x) => x && real.test(x)).sort((a, b) => b.length - a.length)[0] || null;
+  const parts = text.split(/[.!?\n]+/).reverse(), about = parts.filter((s) => /연락|전화|통화|콜백|미팅|상담|만나|방문|가능|01[016789][-\s]?\d{3,4}/.test(s));
+  for (const s of about) { const t = find(s); if (t) return t; }
+  for (const s of parts) { const t = find(s); if (t && new RegExp(HOUR).test(t)) return t; } // 시각까지 말했으면 문장과 상관없이
+  return null;
+}
+
+/** 무엇에 관심이 있는지 — PM이 메일만 보고도 왜 전화하는지 알 수 있게 */
+const NEEDS = ['쇼핑몰', '홈페이지', '웹사이트', '앱', '어플', 'ERP', '그룹웨어', '전자결재', '예약', '회원관리', '후원', '재고', '정산', '품질', 'QMS', 'MES', '챗봇', '에이전트', '자동화', 'RAG', '플랫폼', '유지보수'];
+const pickNeed = (text) => NEEDS.filter((w) => text.toUpperCase().includes(w.toUpperCase())).slice(0, 4).join(', ') || null;
 
 /* ============================================================
    Rule-based fallback (uses admin intents)
@@ -1213,11 +1226,7 @@ async function send(question) {
     // 🛡 안전망: 사용자 마지막 3개 메시지에서 직접 정보 추출
     // contact(전화/이메일)만 있어도 콜백 요청 등록 (이름은 후속 1턴 요청)
     try {
-      const recentUserText = conversation
-        .filter((m) => m.role === 'user')
-        .slice(-3)
-        .map((m) => m.text)
-        .join(' ') + ' ' + q;
+      const recentUserText = userTexts().slice(-3).join('\n'); // 방금 한 말(q)은 이미 대화에 들어 있다
       const info = extractContactInfo(recentUserText);
       const contact = info.phone || info.email;
 
@@ -1241,7 +1250,7 @@ async function send(question) {
           autoExtracted: true,
           needsNameFollowup: !info.name, // 어드민이 식별 — 이름 후속 확인 필요
         });
-        if (!(await deliverContact({ name: info.name, contact, once: true, type: 'PM 연락 요청 (AI 응답 실패, 자동 추출)', lines: [info.time && `선호 시간: ${info.time}`, `대화: ${recentUserText.slice(0, 500)}`] }))) throw new Error(DELIVERY_FAILED.message);
+        if (!(await deliverContact({ name: info.name, contact, once: true, type: 'PM 연락 요청 (AI 응답 실패, 자동 추출)', lines: [info.need && `관심: ${info.need}`, info.time && `선호 시간: ${info.time}`, `대화: ${recentUserText.replace(/\n/g, ' / ').slice(0, 500)}`] }))) throw new Error(DELIVERY_FAILED.message);
         autoExtractedFallback = {
           name: info.name || null,
           contact,
@@ -1262,45 +1271,6 @@ async function send(question) {
   // 🤖 Parse and execute agent actions
   const { actions, cleanText } = extractActions(rawAnswer);
 
-  // 🛡 안전망 보강 — 정상 응답이어도 (AI가 도구 호출 안 함 + 사용자 contact 있고 + 콜백 의도) 면 자동 등록
-  // 이전: fallback 시에만 자동 추출 → AI가 답변엔 '전달했다'고 하면서 실제 등록 X 인 불일치 발생
-  // AI 응답 실패(usedFallback)는 위에서 이미 시도했으므로 다시 보내지 않는다
-  if (!usedFallback && !autoExtractedFallback && actions.length === 0) {
-    const recentUserText = conversation
-      .filter((m) => m.role === 'user')
-      .slice(-3)
-      .map((m) => m.text)
-      .join(' ') + ' ' + q;
-    const callbackIntent = /연락|전화|통화|콜백|핸드폰|연락처/.test(recentUserText);
-    if (callbackIntent) {
-      const info = extractContactInfo(recentUserText);
-      const contact = info.phone || info.email;
-      if (contact) {
-        const method = info.phone ? 'phone' : 'email';
-        const leadName = info.name || '(이름 미기재)';
-        store.scheduledTasks.add({
-          type: 'callback_request',
-          leadName,
-          contact,
-          method,
-          preferredTime: info.time || '',
-          topic: info.name
-            ? '챗봇 상담 (클라이언트 자동 등록 — AI 도구 미호출 보완)'
-            : '챗봇 상담 (이름 미기재 — 추가 확인 필요)',
-          urgency: 'normal',
-          status: 'pending',
-          scheduledAt: new Date().toISOString(),
-          sessionId,
-          aiSubmitted: true,
-          autoExtracted: true,
-          needsNameFollowup: !info.name,
-        });
-        if (await deliverContact({ name: info.name, contact, once: true, type: 'PM 연락 요청 (대화에서 자동 추출)', lines: [info.time && `선호 시간: ${info.time}`, `대화: ${recentUserText.slice(0, 500)}`] })) {
-          autoExtractedFallback = { name: info.name || null, contact, method, preferredTime: info.time };
-        } else bubble(`⚠️ ${DELIVERY_FAILED.message}`, 'bot');
-      }
-    }
-  }
 
   // 최종 본문 렌더 — 스트림 완료 후 정리된 텍스트로 덮어씀
   // (fallback 시에는 simulated typing, 정상 스트림 시에는 이미 그려져 있음)
@@ -1314,6 +1284,7 @@ async function send(question) {
   }
 
   // Then execute each tool and render result card
+  const triedBefore = deliverTries;
   for (const action of actions) {
     try {
       const result = await executeAction(action);
@@ -1325,6 +1296,36 @@ async function send(question) {
     } catch (e) {
       console.error('[agent] execution failed', e);
       bubble(`⚠️ 작업 실행 중 오류: ${e.message}`, 'bot');
+    }
+  }
+
+  // 🛡 안전망 — 손님이 연락처를 남겼는데 이번 답에서 전달이 한 번도 시도되지 않았으면 직접 접수한다.
+  // 챗봇이 «성함과 연락처를 남겨 주세요»라고 묻기 때문에 «김민수 010-…»처럼 이름과 번호만 답하는 손님이 많다.
+  // AI가 접수 명령을 빠뜨리거나 화면 이동만 해도 놓치지 않는다. 운영자는 연락을 부탁하는 말이 있을 때만(전과 같음)
+  if (!usedFallback && !autoExtractedFallback && deliverTries === triedBefore) {
+    const recentUserText = userTexts().slice(-3).join('\n');
+    const info = extractContactInfo(recentUserText), contact = info.phone || info.email;
+    const wants = !store.auth.get()?.email || /연락|전화|통화|콜백|핸드폰/.test(recentUserText);
+    if (contact && wants && !delivered.has(contactKey(contact))) {
+      const method = info.phone ? 'phone' : 'email';
+      store.scheduledTasks.add({
+        type: 'callback_request',
+        leadName: info.name || '(이름 미기재)',
+        contact,
+        method,
+        preferredTime: info.time || '',
+        topic: [info.need, info.name ? '챗봇 상담 (클라이언트 자동 등록 — AI 도구 미호출 보완)' : '챗봇 상담 (이름 미기재 — 추가 확인 필요)'].filter(Boolean).join(' · '),
+        urgency: 'normal',
+        status: 'pending',
+        scheduledAt: new Date().toISOString(),
+        sessionId,
+        aiSubmitted: true,
+        autoExtracted: true,
+        needsNameFollowup: !info.name,
+      });
+      if (await deliverContact({ name: info.name, contact, once: true, type: 'PM 연락 요청 (대화에서 자동 추출)', lines: [info.need && `관심: ${info.need}`, info.time && `선호 시간: ${info.time}`, `대화: ${recentUserText.replace(/\n/g, ' / ').slice(0, 500)}`] })) {
+        autoExtractedFallback = { name: info.name || null, contact, method, preferredTime: info.time };
+      } else bubble(`⚠️ ${DELIVERY_FAILED.message}`, 'bot');
     }
   }
 
