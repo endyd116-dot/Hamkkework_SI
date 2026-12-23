@@ -66,11 +66,8 @@ export default async (req) => {
 async function save(lead) {
   const store = getStore({ name: 'hamkkework', consistency: 'strong' });
   await store.setJSON(`inbox/${lead.createdAt}-${lead.id}`, lead);
-  /* 어드민 리드 목록에도 얹는다. 여기서 실패해도 위 보관은 남는다 */
-  try {
-    const list = (await store.get('leads', { type: 'json' })) || [];
-    if (Array.isArray(list) && !list.some((x) => x.id === lead.id)) await store.setJSON('leads', [lead, ...list].slice(0, 1000));
-  } catch (e) { console.warn('[send-lead] leads 목록 갱신 실패', e?.message); }
+  /* 공용 'leads' 목록에는 쓰지 않는다 (2026-12-23). 예전 배포본에 남아 있는 일정 피드가 그 목록을 열쇠 없이 내보냈다.
+     관리자 화면은 로그인이 필요한 /api/inbox 로 보관함을 직접 읽는다 */
 }
 
 const KIND = { website: '첫 미팅 신청(홈페이지)', 'chatbot-ai': '챗봇 상담 신청', 'chatbot-callback': '챗봇 통화 요청', 'cost-page': '첫 미팅 신청(비용 페이지)' };

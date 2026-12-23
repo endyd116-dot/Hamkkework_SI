@@ -550,7 +550,7 @@ function kanbanCard(l) {
   return `
     <div class="kanban-card" draggable="true" data-id="${l.id}">
       <div class="who">${escapeHtml(l.name || '—')}${aiBadge}</div>
-      <div class="company">${escapeHtml(l.company || '')} ${l.email ? `· ${escapeHtml(l.email)}` : ''}</div>
+      <div class="company">${[l.company, l.phone, l.email].filter(Boolean).map(escapeHtml).join(' · ')}</div>
       <div style="margin-top:8px;font-size:11px;color:var(--steel)">${escapeHtml(l.type || '')}</div>
       <div class="meta">
         <span class="amount">${escapeHtml(l.budget || '')}</span>

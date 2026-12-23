@@ -384,6 +384,27 @@ export function fireAutomation(trigger, ctx = {}) {
   }
 }
 
+/* ============================================================
+   손님 문의 — 서버 보관함(/api/inbox)에서 읽어 문의 목록에 «없는 것만» 더한다 (관리자 화면 전용, 2026-12-23)
+   허브 로그인만으로 열린다. 이미 있는 문의(단계나 내용을 고친 것)는 건드리지 않는다.
+   ============================================================ */
+const INBOX_SEEN = `${NS}.inboxSeen`; // 한 번 가져온 문의 번호 — 관리자에서 지운 문의가 되살아나지 않게
+export async function pullInbox() {
+  let items;
+  try {
+    const r = await fetch('/api/inbox', { cache: 'no-store', headers: { Accept: 'application/json' } });
+    if (!r.ok) return { ok: false, status: r.status, added: 0 };
+    items = (await r.json()).items || [];
+  } catch { return { ok: false, status: 0, added: 0 }; }
+  const cur = read(KEYS.leads, []) || [], have = new Set(cur.map((x) => x.id)), seen = new Set(read(INBOX_SEEN, []) || []);
+  const fresh = items.filter((x) => x?.id && !have.has(x.id) && !seen.has(x.id));
+  if (fresh.length) write(KEYS.leads, [...fresh, ...cur].sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || ''))));
+  // 저장 공간이 모자라 못 넣은 문의는 «본 것»으로 치지 않는다 — 다음에 다시 시도한다
+  const now = new Set((read(KEYS.leads, []) || []).map((x) => x.id)), next = [...new Set([...items.map((x) => x.id).filter((id) => now.has(id)), ...seen])].slice(0, 2000);
+  if (next.length !== seen.size) write(INBOX_SEEN, next);
+  return { ok: true, status: 200, added: fresh.filter((x) => now.has(x.id)).length };
+}
+
 /** Sync Token 관리 — 설정 화면에서 호출 */
 export const syncAuth = {
   get: () => getSyncToken(),

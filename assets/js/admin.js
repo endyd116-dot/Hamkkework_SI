@@ -2,7 +2,7 @@
  * Admin app shell — auth gate, sidebar router, view loader.
  */
 
-import { store, ensureSeed, verifyPassword } from './store.js';
+import { store, ensureSeed, verifyPassword, pullInbox } from './store.js';
 import { $, $$, toast, escapeHtml } from './admin-ui.js';
 import * as Views from './admin-views.js';
 import { initAdminNotifications, requestNotifyPermission, notifyPermissionState } from './admin-notify.js';
@@ -229,7 +229,11 @@ function navTo(view) {
     history.replaceState(null, '', `#${view}`);
   }
 
-  // refresh sidebar badge count
+  refreshLeadBadge();
+}
+
+// refresh sidebar badge count
+function refreshLeadBadge() {
   const ln = store.leads.all().filter(l => l.status === 'new').length;
   const lc = $('#leadCount');
   if (lc) {
@@ -240,6 +244,29 @@ function navTo(view) {
       lc.style.display = 'none';
     }
   }
+}
+
+/* 손님 문의 — 들어오자마자, 그 뒤로는 1분마다(화면이 보일 때만) 서버 보관함에서 새 문의를 가져온다 */
+let inboxWarned = false;
+async function checkInbox() {
+  if (document.hidden) return;
+  const r = await pullInbox();
+  if (r.status === 401 && !inboxWarned) {
+    inboxWarned = true;
+    toast('로그인 시간이 끝나 새 문의를 불러오지 못했습니다. 허브에서 다시 들어와 주세요.', 'error');
+  }
+  if (!r.added) return;
+  toast(`새 문의 ${r.added}건이 들어왔습니다`, 'success');
+  // 목록 안이나 옆 서랍에서 쓰고 있을 때 화면을 다시 그리면 쓰던 글이 사라진다 → 옆 메뉴 숫자만 바꾼다
+  // (챗봇 입력칸에는 커서가 저절로 들어가므로 목록 바깥은 보지 않는다)
+  const at = document.activeElement;
+  const writing = document.querySelector('.drawer.open') || ($('#viewRoot').contains(at) && /^(INPUT|TEXTAREA|SELECT)$/.test(at.tagName));
+  if (writing) refreshLeadBadge(); else window.rerenderView();
+}
+function startInbox() {
+  checkInbox();
+  setInterval(checkInbox, 60_000);
+  document.addEventListener('visibilitychange', checkInbox);
 }
 
 // expose for views
@@ -333,6 +360,7 @@ $('#exportBtn')?.addEventListener('click', () => {
     let initial = (location.hash || '#dashboard').slice(1);
     if (!canView(initial, sess.role)) initial = 'dashboard';
     navTo(initial);
+    startInbox();
     return;
   }
 
