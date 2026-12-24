@@ -88,7 +88,8 @@ ${[
 <figure><img src="/assets/images/platform/siren-docs.webp" alt="SIREN 전자결재 화면" width="1280" height="800" loading="lazy" decoding="async"><figcaption>전자결재 실제 화면에 예시 자료를 넣은 모습</figcaption></figure>
 </div>
 <dl class="facts"><div><dt>기능 단위(API)</dt><dd class="num">662</dd></div><div><dt>데이터 표</dt><dd class="num">196</dd></div><div><dt>AI가 쓰는 업무 기능</dt><dd class="num">132</dd></div><div><dt>정기 자동 작업</dt><dd class="num">45</dd></div></dl>
-<p class="fine">2026년 11월 저장소 집계. 함께워크 AX의 박두용 대표가 이 단체의 대표를 함께 맡고 있습니다. 만드는 사람이 매일 쓰는 시스템입니다.</p>`),
+<p class="fine">2026년 11월 저장소 집계. 함께워크 AX의 박두용 대표가 이 단체의 대표를 함께 맡고 있습니다. 만드는 사람이 매일 쓰는 시스템입니다.</p>
+<a class="tlink" href="/work/siren">SIREN 화면 더 보기 ${ARROW}</a>`),
         sect('기본형은 보통 4~6주 걸립니다', `${steps([
           ['계약 전 · 무료', '업무 진단', '지금 쓰는 파일과 흐름을 보고 반복 업무 시간을 함께 잽니다.'],
           ['1~2주', '설계', '맞춤 기능, 권한, 결재 흐름, 화면과 문구를 정합니다.'],
@@ -99,7 +100,7 @@ ${[
 <p class="fine">기본형 일정 예시입니다. 범위에 따라 달라지며 진단 뒤에 확정합니다.</p>`),
         sect('새 후원자를 찾는 일까지 필요하다면', `<p>이 시스템은 들어온 후원자를 오래 모시는 일을 맡습니다. 새 후원자를 만나는 광고와 활동 소식은 저희가 만든 마케팅 시스템 AM이 맡고, 캠페인에서 가입한 분의 기록은 회원 관리로 이어집니다.</p>
 <p>자격을 갖춘 비영리 단체는 구글 검색광고를 월 최대 1만 달러까지 무료로 쓸 수 있습니다(<a href="https://www.google.com/grants/" target="_blank" rel="noopener">Google Ad Grants</a>). 우리 단체가 대상인지는 구글의 자격 확인을 거쳐야 합니다.</p>
-<a class="tlink" href="https://withwork.tbfa.co.kr/product/?utm_source=siax_site&amp;utm_medium=organic&amp;utm_campaign=cost_npo" rel="noopener">AM 살펴보기 ${ARROW}</a>`),
+<a class="tlink" href="/work/am">AM 살펴보기 ${ARROW}</a>`),
       ],
       faqs: [
         { q: '엑셀로 관리하던 후원자 명단도 옮겨 주나요?', a: '네. 회원과 후원 이력을 정리해 저희가 옮겨 드립니다. 파일 상태는 무료 진단에서 함께 확인합니다.' },
@@ -170,7 +171,7 @@ ${list(['LOT 단위 품질 지표와 이력 추적', '시정조치(CAPA) 절차 
 
     /* ------------------------------------------------------------ */
     {
-      slug: 'rental', cover: 'houserent', nav: '임대·숙소 관리', updated: '2026-12-22',
+      slug: 'rental', cover: 'houserent-2', nav: '임대·숙소 관리', updated: '2026-12-22',
       title: '임대·숙소 통합관리 프로그램 개발 비용', titleTail: '규모별 예시 견적',
       desc: `예약과 지출 정리부터 시작하면 약 ${won(r[0].total)}, 여러 건물과 직원 운영은 약 ${won(r[1].total)}입니다. 2개월 만에 구축한 사례와 월 구독형 프로그램이 나은 경우를 함께 정리했습니다.`,
       h1: '임대·숙소 통합관리 프로그램,<br>개발 비용은 얼마일까요?',
@@ -198,7 +199,8 @@ ${list(['LOT 단위 품질 지표와 이력 추적', '시정조치(CAPA) 절차 
 <div class="shots one"><figure><img src="/assets/images/cases/houserent.webp" alt="HouseRentAms 운영 화면" width="1400" height="672" loading="lazy" decoding="async"><figcaption>HouseRentAms 실제 화면. 손님 이름은 가렸습니다.</figcaption></figure></div>
 ${list(['예약 캘린더, 매물·매출·지출 관리', '숙소별 손익과 플랫폼별 매출 통계', '역할별 권한, 활동 기록, 백업과 복원', '예약률과 계절을 본 AI 가격 추천과 운영 요약', '구글 시트를 읽어 매물, 예약, 지출로 나눠 입력'])}
 <dl class="facts two"><div><dt>6개월 매출</dt><dd class="num">+37%</dd></div><div><dt>인건비</dt><dd class="num">−40%</dd></div></dl>
-<p class="fine">고객사가 6개월 동안 집계한 값입니다. 운영 방식에 따라 다르며 같은 결과를 보장하지 않습니다.</p>`),
+<p class="fine">고객사가 6개월 동안 집계한 값입니다. 운영 방식에 따라 다르며 같은 결과를 보장하지 않습니다.</p>
+<a class="tlink" href="/work/houserent">HouseRentAms 화면 더 보기 ${ARROW}</a>`),
         sect('이렇게 진행합니다', buildSteps('지금 쓰는 파일과 업무 흐름을 보고 범위를 같이 정하고, 그 뒤 항목별 견적서를 드립니다.')),
       ],
       faqs: [

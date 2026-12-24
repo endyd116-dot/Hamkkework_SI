@@ -278,7 +278,7 @@ function countUse(step) {
       localStorage.setItem(KEY, JSON.stringify({ ...cur, [s]: 1 }));
     } catch { return; } // 표시를 남길 수 없으면 같은 사람을 여러 번 세게 되므로 아예 세지 않는다
     let ad = 0; try { ad = sessionStorage.getItem('hamkkework.ad') ? 1 : 0; } catch { /* 없음 */ }
-    fetch('/api/chat-stat', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ s, v: variant, ad, p: pageTopic() ? 'c' : 'm' }) }).catch(() => {});
+    fetch('/api/chat-stat', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ s, v: variant, ad, p: !pageTopic() ? 'm' : location.pathname.startsWith('/work/') ? 'w' : 'c' }) }).catch(() => {});
   }
 }
 

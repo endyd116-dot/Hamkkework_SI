@@ -87,6 +87,11 @@
   [headers.values]
     Cache-Control = "no-store"
 
+[[headers]]
+  for = "/work/*"
+  [headers.values]
+    Cache-Control = "no-store"
+
 # 내부 문서 공개 노출 차단 → 홈으로 (force=true 로 실제 파일보다 우선)
 [[redirects]]
   from = "/HANDOFF.md"

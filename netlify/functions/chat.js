@@ -693,7 +693,7 @@ ${tiersBlock}
 
   const caseList = cases.length > 0 ? `
 ## 레퍼런스 (${cases.length}건)
-${cases.slice(0, 10).map((c) => `- ${c.label}|${c.client}|${c.title}|${c.amount || ''}|${(c.tags || []).join(',')}`).join('\n')}
+${cases.slice(0, 10).map((c) => `- ${c.label}|${c.client}|${c.title}|${c.amount || ''}|${(c.tags || []).join(',')}${/^\/work\/[a-z]+$/.test(c.page || '') ? `|상세 페이지 [${c.label}](${c.page})` : ''}`).join('\n')}
 ` : '';
 
   const faqList = faqs.length > 0 ? `
@@ -724,7 +724,7 @@ ${companyBrief.trim()}
 ## 응답 가이드 (필수)
 - 한국어 존댓말. **일반 답변은 최대 3문장 / 150자**, 1문장 권장. 운영자 모드는 더 짧게.
 ${isAdmin ? '- **견적 답변은 글자 제한 면제** — 위 "견적 산출 규칙"의 형식대로 계산을 모두 보여줄 것\n' : ''}- 모르는 정보 → "30분 무료 첫 미팅에서 안내" 유도, 추측 금지
-- 레퍼런스 → 위 케이스 1-2개 인용
+- 레퍼런스 → 위 케이스 1-2개 인용. 상세 페이지가 적힌 것은 그 링크를 함께 준다
 - AI = "박힌 AI" 강조 (단순 챗봇 아님)
 - 답변 끝 1줄로 [30분 무료 첫 미팅](/#contact) 자연스럽게 유도
 - 무관 주제 정중 거절 + 본업 유도, 타사 직접 비판 금지

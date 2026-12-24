@@ -70,7 +70,7 @@ async function save(lead) {
      관리자 화면은 로그인이 필요한 /api/inbox 로 보관함을 직접 읽는다 */
 }
 
-const KIND = { website: '첫 미팅 신청(홈페이지)', 'chatbot-ai': '챗봇 상담 신청', 'chatbot-callback': '챗봇 통화 요청', 'cost-page': '첫 미팅 신청(비용 페이지)' };
+const KIND = { website: '첫 미팅 신청(홈페이지)', 'chatbot-ai': '챗봇 상담 신청', 'chatbot-callback': '챗봇 통화 요청', 'cost-page': '첫 미팅 신청(비용 페이지)', 'work-page': '첫 미팅 신청(레퍼런스 페이지)' };
 function quoteLine(q) {
   if (!q) return '-';
   const ai = Object.entries(q.ai || {}).filter(([, v]) => v).map(([k]) => k).join(', ');

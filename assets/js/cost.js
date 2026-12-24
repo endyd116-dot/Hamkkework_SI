@@ -45,7 +45,7 @@ form.addEventListener('submit', async (e) => {
   const ok = await deliver({
     id: `l${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`,
     name: d.name, company: d.company, email: mail ? contact : '', phone: mail ? '' : contact,
-    type: form.dataset.topic, message: d.message, source: 'cost-page', agreed: true,
+    type: form.dataset.topic, message: d.message, source: form.dataset.source || 'cost-page', agreed: true,
   });
   if (ok) {
     form.innerHTML = '<div class="done" role="status" tabindex="-1"><h3>첫 미팅 신청을 받았습니다.</h3><p>24시간 안에 연락드려 미팅 시간을 잡겠습니다. 급하시면 010-2807-5242로 전화 주세요.</p></div>';

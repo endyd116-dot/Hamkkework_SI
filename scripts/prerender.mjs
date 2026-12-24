@@ -12,6 +12,7 @@
  *   blog.html            글 목록
  *   blog/<slug>.html     글 본문 (구조화 데이터 포함)
  *   cost.html, cost/<slug>.html   분야별 개발 비용 목록과 각 페이지 (내용은 scripts/cost-pages.mjs, cost-topics.mjs)
+ *   work/<slug>.html     레퍼런스 상세페이지 (내용은 scripts/work-pages.mjs, 카드 정보는 seed.json 의 같은 id)
  *   privacy.html         개인정보 처리방침 (내용은 scripts/privacy-page.mjs)
  *   llms.txt             AI용 요약
  *   llms-full.txt        AI용 전체 정보
@@ -24,6 +25,7 @@ import { fileURLToPath } from 'node:url';
 import { caseCard, faqItem, privacyConsent, esc } from '../assets/js/templates.js';
 import { costPages, costMain, hubMain, plain } from './cost-pages.mjs';
 import { PRIVACY, privacyMain } from './privacy-page.mjs';
+import { works, workMain } from './work-pages.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
@@ -81,7 +83,7 @@ const FACTS = {
     ['운영·유지보수', '6개월 무상 하자보증 이후 구축한 팀이 그대로 유지보수를 맡습니다. 통상 개발비의 연 10~15%입니다.'],
   ],
   steps: seed.process_steps,
-  updated: '2026-12-23',
+  updated: '2026-12-25',
 };
 
 
@@ -122,7 +124,7 @@ const homeGraph = [
     '@type': 'ItemList', '@id': `${SITE}/#cases`, name: '함께워크 AX 레퍼런스', numberOfItems: cases.length,
     itemListElement: cases.map((c, i) => ({
       '@type': 'ListItem', position: i + 1,
-      item: { '@type': 'CreativeWork', name: `${c.client} ${c.title}`.replace(/\.$/, ''), description: c.description, image: abs(c.cover || c.image), keywords: (c.tags || []).join(', '), ...(c.year ? { dateCreated: String(c.year) } : {}), creator: { '@id': `${SITE}/#org` }, ...(c.link ? { url: c.link } : {}) },
+      item: { '@type': 'CreativeWork', name: `${c.client} ${c.title}`.replace(/\.$/, ''), description: c.description, image: abs(c.cover || c.image), keywords: (c.tags || []).join(', '), ...(c.year ? { dateCreated: String(c.year) } : {}), creator: { '@id': `${SITE}/#org` }, ...(c.page || c.link ? { url: c.page ? SITE + c.page : c.link } : {}) },
     })),
   },
   { '@type': 'FAQPage', '@id': `${SITE}/#faq`, mainEntity: faqs.map((x) => ({ '@type': 'Question', name: x.q, acceptedAnswer: { '@type': 'Answer', text: x.a } })) },
@@ -275,6 +277,40 @@ for (const p of costs) {
 }
 
 /* ============================================================
+   레퍼런스 상세페이지 — 껍데기, 신청 폼, 챗봇은 비용 페이지와 같다
+   ============================================================ */
+const workChat = chatWidget.replace(/(<div class="chat-suggestions"[^>]*>)[\s\S]*?(\n  <\/div>)/, (_, a, z) => a + ['우리도 비슷한 걸 만들 수 있나요?', '기간은 얼마나 걸려요?', '첫 미팅은 어떻게 하나요?', '만든 뒤에 고치는 것도 해 주나요?'].map((q) => `\n    <button class="chat-suggestion">${q}</button>`).join('') + z);
+for (const w of works) {
+  const c = cases.find((x) => x.id === w.slug);
+  if (!c?.cover || !c.video || c.page !== `/work/${w.slug}`) throw new Error(`seed.json에 ${w.slug} 레퍼런스(cover, video, page)가 있어야 합니다`);
+  const url = `${SITE}/work/${w.slug}`, title = `${w.title} | 함께워크 AX`, og = abs(`assets/images/og-work-${w.slug}.jpg`);
+  let t = read('blog.html')
+    .replace(/<title>[\s\S]*?<\/title>/, `<title>${esc(title)}</title>`)
+    .replace(/(<meta (?:name="description"|property="og:description") content=")[^"]*/g, `$1${esc(w.desc)}`)
+    .replace(/(<meta property="og:title" content=")[^"]*/, `$1${esc(title)}`)
+    .replace(/(<meta property="og:type" content=")[^"]*/, '$1article')
+    .replace(/(<meta property="og:url" content=")[^"]*/, `$1${url}`)
+    .replace(/(<meta property="og:image" content=")[^"]*/, `$1${og}`)
+    .replace(/(<meta name="theme-color" content=")[^"]*/, `$1${c.tone[0]}`)
+    .replace(/(<link rel="canonical" href=")[^"]*/, `$1${url}`)
+    .replace('<link rel="stylesheet" href="/assets/css/landing.css', `<link rel="preload" as="image" href="/${c.cover}" imagesrcset="/${c.cover.replace(/\.webp$/, '-sm.webp')} 720w, /${c.cover} 1600w" imagesizes="(max-width: 860px) 110vw, 78vw">\n<link rel="stylesheet" href="/assets/css/chatbot.css?v=2">\n$&`)
+    .replace(/<link rel="stylesheet" href="\/assets\/css\/blog\.css[^>]*>/, '$&\n<link rel="stylesheet" href="/assets/css/cost.css?v=5">\n<link rel="stylesheet" href="/assets/css/work.css?v=1">')
+    .replace('<header class="nav is-stuck">', '<header class="nav is-stuck" data-tone="dark">')
+    .replace('<a href="/#cases">레퍼런스</a>', '<a href="/#cases" aria-current="true">레퍼런스</a>').replace('<a href="/blog" aria-current="true">', '<a href="/blog">')
+    .replace('href="/#contact">30분 무료 미팅', 'href="#ask">30분 무료 미팅')
+    .replace('<main class="blog-main">', '<main class="wk-main">')
+    .replace(/<!-- app -->[\s\S]*?<!-- \/app -->/, () => `<!-- app -->\n${workMain(w, c, works, cases)}\n<!-- /app -->`)
+    .replace(/<!-- script -->[\s\S]*?<!-- \/script -->/, () => `${workChat}\n<script type="module" src="/assets/js/work.js"></script>`);
+  t = inject(t, 'jsonld', ld([
+    { '@type': 'WebPage', '@id': `${url}#page`, url, name: title, description: w.desc, inLanguage: 'ko-KR', dateModified: w.updated, isPartOf: { '@id': `${SITE}/#website` }, about: { '@id': `${url}#work` }, primaryImageOfPage: { '@type': 'ImageObject', url: og, width: 1200, height: 630 } },
+    { '@type': 'SoftwareApplication', '@id': `${url}#work`, name: w.nav, applicationCategory: 'BusinessApplication', operatingSystem: 'Web', description: w.summary, image: abs(c.cover), creator: { '@id': `${SITE}/#org` }, ...(c.link ? { url: c.link } : {}) },
+    { '@type': 'BreadcrumbList', itemListElement: [['함께워크 AX', `${SITE}/`], ['레퍼런스', `${SITE}/#cases`], [w.nav, url]].map(([name, item], i) => ({ '@type': 'ListItem', position: i + 1, name, item })) },
+    org,
+  ]));
+  write(`work/${w.slug}.html`, t);
+}
+
+/* ============================================================
    개인정보 처리방침
    ============================================================ */
 {
@@ -297,7 +333,7 @@ for (const p of costs) {
 /* ============================================================
    AI용 텍스트
    ============================================================ */
-const line = (c) => `- **${c.client} — ${c.title.replace(/\.$/, '')}** (${[c.amount, c.year && `${c.year}년`].filter(Boolean).join(', ')}): ${c.description} 기술: ${(c.tags || []).join(', ')}.${c.link ? ` ${c.link}` : ''}`;
+const line = (c) => `- **${c.client} — ${c.title.replace(/\.$/, '')}** (${[c.amount, c.year && `${c.year}년`].filter(Boolean).join(', ')}): ${c.description} 기술: ${(c.tags || []).join(', ')}.${c.page ? ` 상세: ${SITE}${c.page}` : ''}${c.link ? ` ${c.link}` : ''}`;
 write('llms.txt', `# ${FACTS.name}
 
 > ${FACTS.one}
@@ -313,6 +349,10 @@ ${FACTS.points.map((p) => `- ${p}`).join('\n')}
 - [자주 묻는 질문](${SITE}/#faq): 가격, 추가금, 소스코드 소유권, 유지보수, AI 도입 범위
 - [첫 미팅 신청](${SITE}/#contact): 30분 무료. 24시간 안에 연락해 미팅 시간을 잡습니다
 - [전체 정보(텍스트)](${SITE}/llms-full.txt): 한 파일로 정리한 상세 정보
+
+## 레퍼런스 상세 (실제 화면)
+
+${works.map((w) => `- [${w.title}](${SITE}/work/${w.slug}): ${w.summary}`).join('\n')}
 
 ## 분야별 개발 비용
 
@@ -362,6 +402,8 @@ ${FACTS.team.map((p) => `- **${p.name}** (${p.role}): ${p.bio}`).join('\n')}
 
 ${cases.map(line).join('\n')}
 
+${works.map((w) => `### ${w.title}\n\n${SITE}/work/${w.slug}\n\n${plain(w.body.join('\n'))}${w.note ? `\n\n${w.note}` : ''}`).join('\n\n')}
+
 ## 비용과 견적 방식
 
 - 금액은 화면 수, 기능, 외부 연동, AI 기능의 범위와 개발 수준(MVP·소규모·정식 운영·대규모)에 따라 크게 달라집니다.
@@ -386,11 +428,11 @@ ${posts.map((p) => `- [${p.title}](${SITE}/blog/${p.slug}) (${p.author}, ${p.pub
 /* ============================================================
    사이트맵
    ============================================================ */
-const urls = [[`${SITE}/`, FACTS.updated, '1.0'], [`${SITE}/cost`, costs[0].updated, '0.8'], ...costs.map((p) => [`${SITE}/cost/${p.slug}`, p.updated, '0.9']), [`${SITE}/blog`, posts[0]?.published_at || FACTS.updated, '0.7'], ...posts.map((p) => [`${SITE}/blog/${p.slug}`, p.updatedAt?.slice(0, 10) || p.published_at, '0.6'])];
+const urls = [[`${SITE}/`, FACTS.updated, '1.0'], ...works.map((w) => [`${SITE}/work/${w.slug}`, w.updated, '0.9']), [`${SITE}/cost`, costs[0].updated, '0.8'], ...costs.map((p) => [`${SITE}/cost/${p.slug}`, p.updated, '0.9']), [`${SITE}/blog`, posts[0]?.published_at || FACTS.updated, '0.7'], ...posts.map((p) => [`${SITE}/blog/${p.slug}`, p.updatedAt?.slice(0, 10) || p.published_at, '0.6'])];
 write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls.map(([loc, mod, pr]) => `  <url>\n    <loc>${loc}</loc>\n    <lastmod>${mod}</lastmod>\n    <priority>${pr}</priority>\n  </url>`).join('\n')}
 </urlset>
 `);
 
-console.log(`\n레퍼런스 ${cases.length}건 · FAQ ${faqs.length}개 · 비용 페이지 ${costs.length}개 · 글 ${posts.length}편 (${today})`);
+console.log(`\n레퍼런스 ${cases.length}건 · FAQ ${faqs.length}개 · 상세페이지 ${works.length}개 · 비용 페이지 ${costs.length}개 · 글 ${posts.length}편 (${today})`);

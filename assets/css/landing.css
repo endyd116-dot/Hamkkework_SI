@@ -229,7 +229,9 @@ button { font: inherit; }
 /* 설명은 상세 창에서 읽는다. 카드에서는 검색·화면 낭독용으로만 남긴다 */
 .work-desc { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 @media (max-width: 760px) { .works { grid-template-columns: 1fr; } .work-body { padding-right: 60px; } }
-.js .works:not(.all) > .work:nth-child(n + 9) { display: none; }
+/* 상세페이지가 있는 카드는 동그라미 대신 이름표로 알린다 */
+.work-go.has-page { display: inline-flex; align-items: center; gap: .5em; width: auto; height: clamp(42px, 3.4vw, 54px); padding: 0 1.15em; aspect-ratio: auto; border-radius: 99px; background: rgba(4, 14, 28, .42); font-size: clamp(14px, 1vw, 16.5px); } .work-go.has-page b { font-weight: 620; letter-spacing: -.03em; } .work-go.has-page svg { width: 1.05em; stroke-width: 2.1; } .work:has(.has-page) .work-body { padding-right: 9.5em; }
+.js .works:not(.all) > .work:nth-child(n + 11) { display: none; }
 @media (max-width: 760px) { .js .works:not(.all) > .work:nth-child(n + 7) { display: none; } }
 .works-more { display: grid; justify-items: center; padding-block: clamp(34px, 4.5vw, 76px) clamp(80px, 15svh, 170px); }
 
