@@ -23,7 +23,13 @@
   - 서버 함수는 «열쇠나 로그인이 없으면 닫힘»이 기본이다(`calendar`, `auto-followup`, `sync`, `inbox`). 점검은 `inboxfn.mjs`
   - 비용 페이지 7장: 맨 위 큰 금액과 목록 카드의 금액을 내렸고, 아래 «규모별 예시» 금액은 남겼다(PM 결정 — «얼마» 검색으로 오는 사람용). 검색 제목·설명·구조화 데이터의 예시 금액도 유지. 공유 이미지는 금액 없이 `og-cost-<slug>-m.jpg`(이미지 폴더는 1년 고정 캐시라 새 이름)
   - 첫 화면 문구 «대기업 SI 결과물, 1/2 가격에»는 5월 첫 사이트부터 있던 PM 문구라 그대로. 챗봇도 «시장가 50~60%» 같은 포지셔닝은 말할 수 있다(금액은 말하지 않는다)
-  - CSS: `landing.css?v=9`, `cost.css?v=5`. 비용 페이지 예시 금액 숫자는 본문 글꼴(Pretendard)
+  - CSS: `landing.css?v=10`, `cost.css?v=5`, `work.css?v=1`. 비용 페이지 예시 금액 숫자는 본문 글꼴(Pretendard)
+- **레퍼런스 상세페이지 4장 (12/25 PM 요청, 가지 `feat/work-pages`, 미리보기 https://work-pages--hamkkework-si.netlify.app · 라이브 여부는 아래 커밋 목록 참고)**
+  - `/work/siren`·`/work/houserent`·`/work/on`·`/work/am`. 내용은 `scripts/work-pages.mjs`, 모양은 `assets/css/work.css`, 동작은 `assets/js/work.js`(폼·챗봇은 `cost.js` 재사용). prerender가 `work/*.html`을 만든다 — 직접 고치지 말 것
+  - 레퍼런스 카드는 16건. `seed.json` 사례에 `page`가 있으면 카드가 창 대신 그 페이지로 가고 «상세 페이지» 이름표가 붙는다. 순서도 `seed.json` 순서. store v6이 예전 방문자 브라우저에 새 카드를 넣는다(숨김·직접 추가한 카드는 유지)
+  - 숫자는 저장소에서 센 값과 운영 기록만, 센 때를 같이 적었다. 고객사·회원 화면은 실제 자료가 아니라 **프로그램을 이 컴퓨터에서 지어낸 자료로 띄워** 찍었고 캡션에 밝혔다. 다시 찍는 법은 `../_siax-checks/README.md`
+  - 3D 대표 이미지 작업실을 임시 폴더에서 `../_siax-checks/lab/kv`로 옮겼다(장면 `on`·`am`·`houserent-2` 추가). 점검은 `worktest.mjs`·`widecheck.mjs`
+  - 신청은 «첫 미팅 신청(레퍼런스 페이지)»로 구분되고, 챗봇 이용자 세기에도 «레퍼런스 상세페이지» 줄이 생겼다
 - 개인정보 처리방침(`/privacy`): 수집 항목에서 «계산한 견적»을 12/31부터 뺀다는 공지를 12/23에 올렸다(PM 승인). 12/31 이후 `node scripts/prerender.mjs` → 배포하면 항목이 빠지고 공지는 «바뀔 때» 아래 기록으로 자동으로 넘어간다(`scripts/privacy-page.mjs`의 `CHANGE`). 그 전에 배포해도 글은 틀리지 않는다
 - **같은 폴더를 다른 Claude 창(AM 메인, 함께워크 ON 메인)도 쓴다.** 작업이 끝나면 반드시 `main`으로 돌려 둘 것. 라이브 배포는 `main`에서만
 
@@ -91,6 +97,7 @@ HamkkeWorkSi/
 ├── portal.html             # 클라이언트 포털
 ├── blog.html               # 블로그
 ├── cost.html, cost/        # 분야별 개발 비용 목록과 7장 (app·ai·erp·web·npo·qms·rental) — 직접 고치지 말 것. 내용은 scripts/cost-pages.mjs, cost-topics.mjs
+├── work/                   # 레퍼런스 상세페이지 4장 — 직접 고치지 말 것. 내용은 scripts/work-pages.mjs
 ├── privacy.html            # 개인정보 처리방침 — 직접 고치지 말 것. 내용은 scripts/privacy-page.mjs
 ├── forms.html              # 상담 접수용 숨은 폼 (Netlify Forms가 배포 때 읽는다 — 지우면 메일 알림이 끊긴다)
 ├── d5f095cd….txt           # 검색엔진 알림(IndexNow) 소유 확인 파일 — 지우지 말 것
