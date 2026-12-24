@@ -303,7 +303,7 @@ for (const w of works) {
     .replace(/<!-- script -->[\s\S]*?<!-- \/script -->/, () => `${workChat}\n<script type="module" src="/assets/js/work.js"></script>`);
   t = inject(t, 'jsonld', ld([
     { '@type': 'WebPage', '@id': `${url}#page`, url, name: title, description: w.desc, inLanguage: 'ko-KR', dateModified: w.updated, isPartOf: { '@id': `${SITE}/#website` }, about: { '@id': `${url}#work` }, primaryImageOfPage: { '@type': 'ImageObject', url: og, width: 1200, height: 630 } },
-    { '@type': 'SoftwareApplication', '@id': `${url}#work`, name: w.nav, applicationCategory: 'BusinessApplication', operatingSystem: 'Web', description: w.summary, image: abs(c.cover), creator: { '@id': `${SITE}/#org` }, ...(c.link ? { url: c.link } : {}) },
+    { '@type': 'CreativeWork', '@id': `${url}#work`, name: w.nav, headline: w.title, description: w.summary, keywords: (c.tags || []).join(', '), image: abs(c.cover), creator: { '@id': `${SITE}/#org` }, ...(c.link ? { url: c.link } : {}) },
     { '@type': 'BreadcrumbList', itemListElement: [['함께워크 AX', `${SITE}/`], ['레퍼런스', `${SITE}/#cases`], [w.nav, url]].map(([name, item], i) => ({ '@type': 'ListItem', position: i + 1, name, item })) },
     org,
   ]));
