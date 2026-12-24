@@ -30,8 +30,8 @@ export function caseCard(c, i = 0) {
     <p class="work-tags">${(c.tags || []).map((t) => `<span>${esc(t)}</span>`).join('')}</p>
   </div>
   ${c.metric ? `<p class="work-metric">${esc(c.metric)}</p>` : ''}
-  <span class="work-go">${ARROW}</span>
-  <button class="work-hit" type="button" aria-haspopup="dialog"><span class="sr">${esc(c.title)} 자세히 보기</span></button>
+  <span class="work-go${c.page ? ' has-page' : ''}">${c.page ? '<b>상세 페이지</b>' : ''}${ARROW}</span>
+  ${c.page ? `<a class="work-hit" href="${esc(c.page)}"><span class="sr">${esc(c.title)} 상세 페이지 보기</span></a>` : `<button class="work-hit" type="button" aria-haspopup="dialog"><span class="sr">${esc(c.title)} 자세히 보기</span></button>`}
 </article>`;
 }
 

@@ -57,7 +57,7 @@ const visibleCases = () => store.cases.all().filter((c) => c.published !== false
 const CASE_KEYS = ['id', 'client', 'title', 'description', 'metric', 'cover', 'image'];
 
 function syncMore(n) {
-  const limit = innerWidth <= 760 ? 6 : 8;
+  const limit = innerWidth <= 760 ? 6 : 10;
   more.parentElement.style.display = n > limit && !track.classList.contains('all') ? '' : 'none';
   more.textContent = `레퍼런스 ${n}건 모두 보기`;
 }
@@ -81,7 +81,7 @@ function renderCases() {
 more?.addEventListener('click', () => {
   track.classList.add('all');
   more.parentElement.style.display = 'none';
-  $$('.work', track)[innerWidth <= 760 ? 6 : 8]?.querySelector('.work-hit')?.focus({ preventScroll: true });
+  $$('.work', track)[innerWidth <= 760 ? 6 : 10]?.querySelector('.work-hit')?.focus({ preventScroll: true });
 });
 addEventListener('resize', () => syncMore($$('.work', track).length));
 
@@ -114,6 +114,7 @@ function fillCase(c) {
         </dl>
         <p style="display:grid;gap:10px;justify-items:start;margin-top:30px">
           <button type="button" class="btn" data-do="ask">비슷한 프로젝트 상담하기</button>
+          ${c.page ? `<a class="tlink" href="${esc(c.page)}">상세 페이지 보기</a>` : ''}
           ${c.link ? `<a class="tlink" href="${esc(c.link)}" target="_blank" rel="noopener">운영 중인 사이트 보기</a>` : ''}
         </p>
       </div>
@@ -148,7 +149,7 @@ function stepCase(d) {
 }
 track?.addEventListener('click', (e) => {
   const w = e.target.closest('.work');
-  if (w) openCase(w.dataset.case, w);
+  if (w && !e.target.closest('a')) openCase(w.dataset.case, w); // 상세페이지가 있는 카드는 그 페이지로 간다
 });
 dlg?.addEventListener('click', (e) => {
   const k = e.target.closest('[data-do]')?.dataset.do;
