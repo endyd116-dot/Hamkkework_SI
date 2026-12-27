@@ -9,7 +9,7 @@
 ## 🧭 다음 세션 시작점 (2026-12-25 기준 · 여기부터 읽을 것)
 
 ### 지금 상태
-- **라이브 = `main`** (12/25 상세페이지 판까지 배포). 사이트 https://siax.tbfa.co.kr
+- **라이브 = `main`** (12/28 `41bbb10`까지 배포). **`main`에 push하면 자동으로 라이브에 배포된다**(12/28에 확인. 그 전에는 모르고 `netlify deploy --prod`까지 해서 매번 두 번씩 배포됐다). 문서만 고친 커밋은 제목 끝에 `[skip netlify]`를 붙인다. 사이트 https://siax.tbfa.co.kr
 - **메인 = 12/22 디자인(첫 화면에 크리스탈 고래) + 첫 미팅 위주 (12/23 PM 승인)**
   - 12/23 오전 «직원 눈높이» 개편안(AM 메인 창이 «대표님 지시»로 전달)을 올렸다가, 같은 날 PM이 «기존 메인이 더 좋았다, 첫 화면에서 바로 고래»라며 되돌리게 했다. 그 판의 시작 가격 3칸·한 장 요약은 폐기, `/summary`는 홈으로 301
   - PM 방향(12/23): «가격이 바로 나오기보다 첫 미팅을 잡는 것이 목표. 개발 수준에 따라 다르니 가격도 견적도 빼고, 모든 목표를 최초 컨택과 1차 미팅 위주로»
@@ -42,6 +42,7 @@
 6. (12/23) `3ef976e`·`839da59` 직원 눈높이 메인 라이브 → 같은 날 `55d42cd`로 12/22 메인 복귀
 7. (12/23) `527a48c`(미리보기)·`367fc32`(합침) 가격·견적을 빼고 첫 미팅 위주, `86efc81` 비용 페이지 맨 위 금액 내림 + 공유 이미지 새로, `9b47326` 챗봇이 연락처를 놓치던 문제 수리, `12ff3c7` 처리방침 공지, `56cdd1e` 열쇠 없이 열리던 함수 닫음, `02b015d` 관리자에서 문의 보기
 8. (12/24~25) `c90ed0f` 챗봇 이용자 세기, `7905dfc` 비용 페이지 챗봇, `6ea95fb` 챗봇이 기간·연락 시점을 지어내지 않게, 레퍼런스 상세페이지 4장(`feat/work-pages` 합침)
+9. (12/28) `41bbb10` 숙소 관리 카드 설명을 확인된 기능으로 바로잡음(사진 인식은 없는 기능), 챗봇은 레퍼런스에 적힌 기능·성과만 말하게(점검은 `askapi.mjs`)
 
 ### PM 결정 (12/23, 이 창에서 직접)
 1. 메인은 12/22 디자인(첫 화면 고래). «직원 눈높이» 개편안은 폐기
@@ -303,14 +304,14 @@ netlify deploy --prod --dir .
 ## ⚙️ 자주 쓰는 명령어
 
 ```powershell
-# 배포 (Netlify CLI)
+# 배포 = main에 push (Netlify가 GitHub와 연결돼 자동으로 라이브에 올린다)
 cd "c:\Users\Administrator\Desktop\작업\dev\HamkkeWorkSi"
-netlify deploy --prod --dir .
-
-# Git 푸시 (Netlify에 GitHub 연결 안 했으면 deploy 따로 필요)
 git add -A
-git commit -m "..."
+git commit -m "..."        # 문서만 고쳤으면 제목 끝에 [skip netlify]
 git push origin main
+
+# 미리보기 (라이브는 그대로)
+netlify deploy --dir . --alias 이름
 
 # 배포한 뒤 네이버·Bing에 알리기
 node scripts/indexnow.mjs
@@ -336,8 +337,7 @@ npx serve .
 1. **로고 파일 크기**: ~~1.5MB~~ → **22KB로 리사이즈 완료** (512×512 JPEG q85). 원본은 `logo.original.jpg`로 백업.
 2. **데모 인증**: 어드민 비밀번호가 코드에 하드코딩됨 (`assets/js/admin.js`). 실서비스 전 Netlify Identity로 교체.
 3. **데이터 저장**: localStorage 기반 — 브라우저별 분리. 백업은 어드민 → 설정 → 백업 (JSON).
-4. **GitHub 자동배포**: 현재 미설정. `git push` 후 `netlify deploy` 수동 실행 필요.
-   - 설정 방법: https://app.netlify.com/projects/hamkkework-si/configuration/deploys → Continuous deployment → Link repository → GitHub
+4. **GitHub 자동배포**: 연결돼 있다(`main`). push하면 1~2분 뒤 라이브에 반영된다. `netlify deploy --prod`를 또 하면 두 번 배포된다.
 5. **`gemini-3.1-flash-lite` 모델명**: 실제 존재 여부 확인 필요. 안 되면 `gemini-2.5-flash-lite`로 fallback.
 6. **무한루프 한도**: 세션당 10회 / 동일 도구 3회 / 분당 12회 / 30턴 — 운영 중 한도 초과 신호 보이면 LIMITS 조정.
 
@@ -347,7 +347,7 @@ npx serve .
 
 ## 🎯 다음 작업 후보 (우선순위 추정)
 
-1. **GitHub 자동배포 연결** (1분, UI 클릭만) — 매번 `netlify deploy` 안 해도 됨
+1. ~~GitHub 자동배포 연결~~ → 연결돼 있음(12/28 확인)
 2. **로고 리사이즈** (이미지 도구 사용, 5분) — 페이지 로딩 속도 ↑
 3. **방문 측정 확인** — `assets/js/visit.js`는 붙어 있다. AM의 `tenants.settings.allowedOrigins`(siax)에 `https://siax.tbfa.co.kr`이 들어가야 쌓이기 시작한다(12-22 AM 메인 세션에 요청, PM 답 대기). 그 전에는 403이 나는 것이 정상
 4. **어드민 인증 교체** (Netlify Identity, 1시간) — 데모 비밀번호 제거
@@ -451,5 +451,5 @@ PM 승인으로 반영했다.
 
 1. **GitHub Actions 권한 활성화** — repo Settings → Actions → General → Allow all (keepalive 워크플로 동작용)
 2. **(선택) keepalive URL 커스터마이즈** — repo Settings → Secrets and variables → Actions → Variables → New variable: `KEEPALIVE_URL` (기본값 `https://hamkkework-si.netlify.app/api/chat` 그대로 OK)
-3. **GitHub 자동배포 연결** — Netlify Site configuration → Build & deploy → Continuous deployment → Link repository → main 브랜치 (이후 `git push`만으로 자동 배포)
+3. ~~GitHub 자동배포 연결~~ → 연결돼 있음(12/28 확인)
 4. **Netlify Identity 인증 교체** (선택, 보안 강화) — Netlify Identity 토글 ON → 본인 이메일 초대 → 어드민 코드 수정은 다음 세션에서 진행 가능
